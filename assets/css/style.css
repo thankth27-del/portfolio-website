@@ -74,17 +74,6 @@ body {
   text-rendering: optimizeLegibility;
   transition: background-color .35s ease, color .35s ease;
 }
-body::before {
-  position: fixed;
-  z-index: 0;
-  inset: 0;
-  pointer-events: none;
-  content: "";
-  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 72px 72px;
-  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 10%, transparent 70%);
-  mask-image: radial-gradient(ellipse at 50% 0%, #000 10%, transparent 70%);
-}
 h1, h2, h3, h4 { color: var(--text); font-weight: 650; line-height: 1.35; text-wrap: balance; }
 p { text-wrap: pretty; }
 a { color: inherit; text-decoration: none; }
@@ -103,23 +92,19 @@ dl, dd { margin: 0; }
 }
 
 /* ==========================================================
-   พื้นหลังลายวงจร
+   พื้นหลังแผงวงจรเคลื่อนไหว (วาดโดย assets/js/circuit-bg.js)
    ========================================================== */
-.circuit-background { position: fixed; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .45; }
-.trace { fill: none; stroke: var(--accent-strong); stroke-linecap: round; stroke-linejoin: round; }
-.trace-flow { stroke-width: 1.35; opacity: .16; stroke-dasharray: 4 22 1 42; animation: circuit-flow 32s linear infinite; }
-.trace-fine { stroke-width: 1; opacity: .1; }
-.flow-b { animation-duration: 41s; animation-direction: reverse; }
-.flow-c { animation-duration: 37s; animation-delay: -14s; }
-.flow-d { animation-duration: 45s; animation-direction: reverse; animation-delay: -20s; }
-.flow-e { animation-duration: 48s; animation-delay: -28s; }
-.flow-f { animation-duration: 39s; animation-direction: reverse; animation-delay: -9s; }
-.circuit-nodes { fill: var(--accent-strong); opacity: .24; }
-.circuit-nodes circle { animation: node-breathe 6.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.circuit-nodes circle:nth-child(3n) { animation-delay: -2.2s; }
-.circuit-nodes circle:nth-child(2n) { animation-delay: -4.1s; }
-@keyframes circuit-flow { to { stroke-dashoffset: -138; } }
-@keyframes node-breathe { 0%, 100% { opacity: .28; transform: scale(.8); } 50% { opacity: .85; transform: scale(1.18); } }
+.circuit-bg {
+  position: fixed;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+}
+.circuit-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* ==========================================================
    ส่วนหัวและเมนู
@@ -562,7 +547,6 @@ a.contact-link:hover .contact-arrow { color: var(--accent-strong); transform: tr
 /* มือถือ */
 @media (max-width: 620px) {
   body { font-size: 16px; }
-  .circuit-background { opacity: .3; }
   .section-wrap { width: calc(100% - 32px); }
   .brand-mark { width: 38px; height: 38px; font-size: 13px; }
   .brand { font-size: 14px; }
@@ -621,7 +605,6 @@ a.contact-link:hover .contact-arrow { color: var(--accent-strong); transform: tr
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  .trace-flow, .circuit-nodes circle { animation: none !important; }
   .js-reveal .reveal { opacity: 1; translate: none; }
 }
 
@@ -635,7 +618,7 @@ a.contact-link:hover .contact-arrow { color: var(--accent-strong); transform: tr
     --text: #111; --body: #222; --muted: #555; --accent: #5a2f99; --accent-strong: #5a2f99; --accent-soft: #f1ebfa;
     --line: #ddd; --line-strong: #ccc; --media-bg: #f5f5f5;
   }
-  body::before, .circuit-background, .scroll-progress, .site-header, .mobile-dock, .back-to-top, .lightbox, .hero-actions, .copy-button, .zoom-badge, .zoom-hint, .visual-note { display: none !important; }
+  .circuit-bg, .scroll-progress, .site-header, .mobile-dock, .back-to-top, .lightbox, .hero-actions, .copy-button, .zoom-badge, .zoom-hint, .visual-note { display: none !important; }
   .js-reveal .reveal { opacity: 1 !important; translate: none !important; }
   .hero { min-height: auto; padding: 0 0 24px; }
   .section { padding: 28px 0; break-inside: avoid-page; }
