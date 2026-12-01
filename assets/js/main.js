@@ -2,397 +2,542 @@
   "use strict";
 
   const data = window.portfolioData;
-  if (!data) return;
+  if (!data) {
+    console.error("ไม่พบข้อมูลใน data/portfolio-data.js — ตรวจสอบเครื่องหมายจุลภาคหรือวงเล็บในไฟล์");
+    return;
+  }
 
-  const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const root = document.documentElement;
+  const $ = (selector, scope = document) => scope.querySelector(selector);
+  const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
   const clean = (value) => String(value ?? "").trim();
-  const escapeHTML = (value) => clean(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+  const esc = (value) => clean(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+  const pad = (number) => String(number).padStart(2, "0");
 
+  /* ---------- ข้อความบนหน้าเว็บ (สองภาษา) ---------- */
   const copy = {
     th: {
-      skip: "ข้ามไปยังเนื้อหาหลัก", navHome: "หน้าแรก", navAbout: "ประวัติส่วนตัว", navEducation: "ประวัติการศึกษา", navSkills: "ความสามารถและทักษะ", navProjects: "ผลงานของฉัน", navHonors: "เกียรติบัตรและกิจกรรม", navContact: "ติดต่อฉัน",
-      shortHome: "หน้าแรก", shortAbout: "ประวัติ", shortSkills: "ทักษะ", shortProjects: "ผลงาน", shortContact: "ติดต่อ", more: "เพิ่มเติม",
-      heroRole: "นักศึกษาเทคโนโลยีสารสนเทศ", greeting: "สวัสดีครับ ผม", interestsLabel: "สิ่งที่สนใจ", interestTech: "เทคโนโลยีสารสนเทศ", interestEngineering: "วิศวกรรมและเทคโนโลยี", viewProjects: "ดูผลงาน", contactMe: "ติดต่อฉัน", scrollMore: "เลื่อนเพื่อดูข้อมูลเพิ่มเติม", gpaLabel: "เกรดเฉลี่ยสะสม", portraitCaption: "นักศึกษาเทคโนโลยีสารสนเทศ", learningNote: "เรียนรู้ผ่านการลงมือทำ",
-      aboutKicker: "ตัวตนและแนวคิด", aboutTitle: "ประวัติส่วนตัว", aboutAside: "พื้นฐานที่กำลังต่อยอด<br>สู่การเรียนรู้ด้านเทคโนโลยี", interestTitle: "ความสนใจ", studyGoalTitle: "เป้าหมายในการเรียน", futureGoalTitle: "เป้าหมายในอนาคต", nicknameLabel: "ชื่อเล่น", englishNameLabel: "ชื่อภาษาอังกฤษ", birthLabel: "วันเกิด",
-      educationKicker: "เส้นทางการศึกษา", educationTitle: "ประวัติการศึกษา", educationAside: "ความรู้ที่ต่อยอด<br>จากห้องเรียนสู่การลงมือทำ", currentStudy: "กำลังศึกษา", levelLabel: "ระดับการศึกษา", yearLabel: "ปีการศึกษา", gradeCaption: "ผลการเรียนที่แนบมาในแฟ้มสะสมผลงาน",
-      skillsKicker: "สิ่งที่กำลังเรียนรู้", skillsTitle: "ความสามารถและทักษะ", skillsAside: "ทักษะที่เกิดจากการศึกษา<br>และการทดลองปฏิบัติ", skillIndex: "ทักษะ",
-      projectsKicker: "สิ่งที่ได้ลงมือทำ", projectsTitle: "ผลงานของฉัน", projectsAside: "ภาพและบันทึกจาก<br>กิจกรรมการเรียนรู้ที่ผ่านมา",
-      honorsKicker: "การเข้าร่วมและการรับรอง", honorsTitle: "เกียรติบัตรและกิจกรรม", honorsAside: "เอกสารประกอบประสบการณ์<br>การเรียนรู้และการเข้าร่วม", expandCertificate: "ขยายภาพเกียรติบัตร", collapseCertificate: "ย่อภาพเกียรติบัตร", activitiesTitle: "กิจกรรม",
-      contactKicker: "พูดคุยและติดต่อ", contactTitle: "ติดต่อฉัน", contactIntro: "ยินดีพูดคุยเกี่ยวกับการเรียนต่อและโอกาสฝึกงาน", contactFoot: "แฟ้มสะสมผลงานด้านเทคโนโลยีสารสนเทศ", emailLabel: "อีเมลหลัก", schoolEmailLabel: "อีเมลสถานศึกษา", githubLabel: "GitHub", facebookLabel: "Facebook", openFacebook: "เปิดหน้า Facebook", locationLabel: "พื้นที่",
-      footerText: "© ประภัสพงษ์ ศรีกำพล · แฟ้มสะสมผลงานส่วนตัว · เทคโนโลยีสารสนเทศ", backTop: "กลับสู่ด้านบน ↑", backTopAria: "กลับสู่ด้านบน", pageTitle: "ประภัสพงษ์ ศรีกำพล | แฟ้มสะสมผลงาน"
+      skip: "ข้ามไปยังเนื้อหาหลัก", navLabel: "เมนูหลัก", dockLabel: "เมนูสำหรับมือถือ", navHome: "หน้าแรก",
+      navAbout: "เกี่ยวกับฉัน", navEducation: "การศึกษา", navSkills: "ทักษะ", navProjects: "ผลงาน", navHonors: "เกียรติบัตร", navContact: "ติดต่อ",
+      shortAbout: "ประวัติ", shortEducation: "การศึกษา", shortSkills: "ทักษะ", shortProjects: "ผลงาน", shortHonors: "เกียรติบัตร", shortContact: "ติดต่อ",
+      greeting: "สวัสดีครับ ผมชื่อ", nicknameShort: "ชื่อเล่น", viewProjects: "ดูผลงาน", contactMe: "ติดต่อฉัน", learningNote: "เรียนรู้ผ่านการลงมือทำ",
+      statGpa: "เกรดเฉลี่ยสะสม", statLevel: "ระดับชั้น", statProjects: "ผลงาน", statCertificates: "เกียรติบัตร",
+      aboutKicker: "ตัวตนและแนวคิด", aboutTitle: "เกี่ยวกับฉัน", interestTitle: "ความสนใจ", studyGoalTitle: "เป้าหมายในการเรียน", futureGoalTitle: "เป้าหมายในอนาคต",
+      nicknameLabel: "ชื่อเล่น", englishNameLabel: "ชื่อภาษาอังกฤษ", thaiNameLabel: "ชื่อภาษาไทย", birthLabel: "วันเกิด",
+      educationKicker: "เส้นทางการศึกษา", educationTitle: "ประวัติการศึกษา", currentStudy: "กำลังศึกษา", levelLabel: "ระดับการศึกษา", yearLabel: "ปีการศึกษา",
+      gpaLabel: "เกรดเฉลี่ยสะสม", viewGrades: "ดูผลการเรียน", gradeTitle: "ผลการเรียน", gradeAlt: "ภาพสรุปผลการเรียน",
+      skillsKicker: "สิ่งที่กำลังเรียนรู้", skillsTitle: "ความสามารถและทักษะ", skillsCount: "ทักษะ",
+      projectsKicker: "สิ่งที่ได้ลงมือทำ", projectsTitle: "ผลงานของฉัน", projectsLead: "แตะที่รูปเพื่อดูภาพขนาดใหญ่", featured: "ผลงานเด่น",
+      openProject: "เปิดดูผลงาน", sourceCode: "ซอร์สโค้ด", enlarge: "ดูภาพขยาย",
+      honorsKicker: "การเข้าร่วมและการรับรอง", honorsTitle: "เกียรติบัตรและกิจกรรม", activitiesTitle: "กิจกรรมอื่น ๆ", certificateAlt: "ภาพเกียรติบัตร",
+      contactKicker: "พูดคุยและติดต่อ", contactTitle: "ติดต่อฉัน", contactIntro: "ยินดีพูดคุยเกี่ยวกับการเรียนต่อ โอกาสฝึกงาน และการทำโครงงานร่วมกัน",
+      emailLabel: "อีเมล", schoolEmailLabel: "อีเมลสถานศึกษา", githubLabel: "GitHub", facebookLabel: "Facebook", openFacebook: "เปิดหน้า Facebook", locationLabel: "พื้นที่",
+      copy: "คัดลอก", copied: "คัดลอกแล้ว", copyAria: "คัดลอกอีเมล",
+      footerText: "แฟ้มสะสมผลงานด้านเทคโนโลยีสารสนเทศ", backTop: "กลับสู่ด้านบน ↑", backTopAria: "กลับสู่ด้านบน",
+      prevImage: "ภาพก่อนหน้า", nextImage: "ภาพถัดไป", close: "ปิด",
+      toEnglish: "Switch to English", toLight: "เปลี่ยนเป็นโหมดสว่าง", toDark: "เปลี่ยนเป็นโหมดมืด",
+      pageTitle: "แฟ้มสะสมผลงาน"
     },
     en: {
-      skip: "Skip to main content", navHome: "Home", navAbout: "About", navEducation: "Education", navSkills: "Skills", navProjects: "Projects", navHonors: "Certificates & Activities", navContact: "Contact",
-      shortHome: "Home", shortAbout: "About", shortSkills: "Skills", shortProjects: "Projects", shortContact: "Contact", more: "More",
-      heroRole: "Information Technology Student", greeting: "Hello, I’m", interestsLabel: "INTERESTS", interestTech: "Information technology", interestEngineering: "Engineering & technology", viewProjects: "View projects", contactMe: "Contact me", scrollMore: "Scroll to explore", gpaLabel: "Cumulative GPA", portraitCaption: "Information Technology Student", learningNote: "Learning by doing",
-      aboutKicker: "PROFILE & APPROACH", aboutTitle: "About", aboutAside: "Building a foundation<br>through technology and practice", interestTitle: "Interests", studyGoalTitle: "Learning goals", futureGoalTitle: "Future goals", nicknameLabel: "Nickname", englishNameLabel: "Name in English", birthLabel: "Date of birth",
-      educationKicker: "ACADEMIC PATH", educationTitle: "Education", educationAside: "Knowledge that moves<br>from the classroom into practice", currentStudy: "CURRENT STUDY", levelLabel: "Education level", yearLabel: "Academic year", gradeCaption: "Academic record included in this portfolio",
-      skillsKicker: "AREAS OF LEARNING", skillsTitle: "Skills & Knowledge", skillsAside: "Developed through study<br>and hands-on exploration", skillIndex: "SKILL",
-      projectsKicker: "SELECTED WORK", projectsTitle: "My Work", projectsAside: "Photos and notes from<br>learning activities and projects",
-      honorsKicker: "PARTICIPATION & RECOGNITION", honorsTitle: "Certificates & Activities", honorsAside: "Documents from learning<br>and participation experiences", expandCertificate: "Expand certificate image", collapseCertificate: "Collapse certificate image", activitiesTitle: "Activities",
-      contactKicker: "GET IN TOUCH", contactTitle: "Contact", contactIntro: "I welcome conversations about further study and internship opportunities.", contactFoot: "Information Technology Portfolio", emailLabel: "Email", schoolEmailLabel: "School email", githubLabel: "GitHub", facebookLabel: "Facebook", openFacebook: "Open Facebook profile", locationLabel: "Location",
-      footerText: "© Prapatpong Srikampol · Personal portfolio · Information Technology", backTop: "Back to top ↑", backTopAria: "Back to top", pageTitle: "Prapatpong Srikampol | Portfolio"
+      skip: "Skip to main content", navLabel: "Main menu", dockLabel: "Mobile menu", navHome: "Home",
+      navAbout: "About", navEducation: "Education", navSkills: "Skills", navProjects: "Projects", navHonors: "Certificates", navContact: "Contact",
+      shortAbout: "About", shortEducation: "Study", shortSkills: "Skills", shortProjects: "Work", shortHonors: "Awards", shortContact: "Contact",
+      greeting: "Hello, I’m", nicknameShort: "aka", viewProjects: "View projects", contactMe: "Contact me", learningNote: "Learning by doing",
+      statGpa: "Cumulative GPA", statLevel: "Level", statProjects: "Projects", statCertificates: "Certificates",
+      aboutKicker: "Profile & approach", aboutTitle: "About me", interestTitle: "Interests", studyGoalTitle: "Learning goals", futureGoalTitle: "Future goals",
+      nicknameLabel: "Nickname", englishNameLabel: "Name in English", thaiNameLabel: "Name in Thai", birthLabel: "Birthday",
+      educationKicker: "Academic path", educationTitle: "Education", currentStudy: "Currently studying", levelLabel: "Level", yearLabel: "Academic year",
+      gpaLabel: "Cumulative GPA", viewGrades: "View transcript", gradeTitle: "Academic record", gradeAlt: "Academic record summary",
+      skillsKicker: "Areas of learning", skillsTitle: "Skills & knowledge", skillsCount: "skills",
+      projectsKicker: "Hands-on work", projectsTitle: "My work", projectsLead: "Tap a photo to view it larger", featured: "Featured",
+      openProject: "Open project", sourceCode: "Source code", enlarge: "View larger image",
+      honorsKicker: "Participation & recognition", honorsTitle: "Certificates & activities", activitiesTitle: "Other activities", certificateAlt: "Certificate",
+      contactKicker: "Get in touch", contactTitle: "Contact", contactIntro: "Happy to talk about further study, internships and project collaboration.",
+      emailLabel: "Email", schoolEmailLabel: "School email", githubLabel: "GitHub", facebookLabel: "Facebook", openFacebook: "Open Facebook profile", locationLabel: "Location",
+      copy: "Copy", copied: "Copied", copyAria: "Copy email",
+      footerText: "Information Technology portfolio", backTop: "Back to top ↑", backTopAria: "Back to top",
+      prevImage: "Previous image", nextImage: "Next image", close: "Close",
+      toEnglish: "เปลี่ยนเป็นภาษาไทย", toLight: "Switch to light theme", toDark: "Switch to dark theme",
+      pageTitle: "Portfolio"
     }
   };
 
-  const translatedData = {
-    en: {
-      intro: "I am a second-year Vocational Certificate student in Information Technology. I am interested in computers, technology and building new things. I enjoy learning through hands-on practice and applying what I learn to projects.",
-      about: {
-        introduction: "I am a second-year Vocational Certificate student in Information Technology. I am interested in computers, technology and building new things. I enjoy learning through hands-on practice and applying what I learn to projects.",
-        interests: "My interests include information technology, programming, web development and computer networks, as well as IoT, electronics and embedded systems. I am especially interested in how hardware and software work together.",
-        studyGoal: "I want to deepen my knowledge and skills in technology, including programming, system design and working with electronic devices. I also hope to learn through projects and practical experience.",
-        futureGoal: "I plan to continue my studies in a field related to information technology or engineering, then build on that knowledge through work in technology, software development and innovation."
-      },
-      education: { level: "Vocational Certificate, Year 2", field: "Information Technology (IT)", institution: "Siam Business Administration Technological College, Saphan Mai" },
-      skills: {
-        "การเขียนโปรแกรม": ["Programming", "Foundational experience with Python and C#, including variables, conditions, functions and basic program structures."],
-        "การพัฒนาเว็บไซต์": ["Web development", "Basic knowledge of HTML, CSS and JavaScript, including webpage design."],
-        "การพัฒนาซอฟต์แวร์": ["Software development", "Studied and developed web applications with C# and ASP.NET Core."],
-        "การจัดการฐานข้อมูล": ["Database management", "Foundational experience with SQLite databases and SQL."],
-        "ระบบเครือข่ายคอมพิวเตอร์": ["Computer networks", "Basic knowledge of IP addressing, DHCP, DNS and network configuration."],
-        "ระบบปฏิบัติการ": ["Operating systems", "Experience using Windows 11 and Ubuntu Linux."],
-        "การดูแลเซิร์ฟเวอร์": ["Server administration", "Have tried configuring DHCP, DNS and RRAS on Windows Server."],
-        "Internet of Things (IoT)": ["Internet of Things (IoT)", "Learning to build connected systems using sensors and microcontrollers."],
-        "อิเล็กทรอนิกส์": ["Electronics", "Interested in electronic components and how basic circuits work."],
-        "ระบบสมองกลฝังตัว": ["Embedded systems", "Learning to program and control devices with microcontrollers."],
-        "ไมโครคอนโทรลเลอร์": ["Microcontrollers", "Have experimented with an Arduino UNO in Tinkercad."],
-        "เซนเซอร์": ["Sensors", "Learning about force and temperature sensors."],
-        "การบัดกรีอุปกรณ์อิเล็กทรอนิกส์ (Soldering)": ["Electronic component soldering (Soldering)", "Can solder and connect electronic components on circuit boards, including basic circuit assembly."]
-      },
-      certificates: {
-        "การอบรม SMART DRONE GUI WITH PYTHON": ["SMART DRONE GUI WITH PYTHON Training", "A learning and innovation workshop held on 10 September 2026."],
-        "การแข่งขันฝีมือแรงงานแห่งชาติ ครั้งที่ 31 ระดับภาค": ["The 31st National Skill Competition — Regional Round", "Participated in the Northern Provinces group in Web Technology."]
-      }
-    }
+  let language = root.lang === "en" ? "en" : "th";
+  const t = (key) => copy[language][key] ?? copy.th[key] ?? key;
+  /** เลือกข้อความตามภาษา: ใช้ช่อง ...En เมื่อเป็นภาษาอังกฤษและมีข้อความ */
+  const pick = (object, key) => {
+    if (!object) return "";
+    if (language === "en" && clean(object[`${key}En`])) return clean(object[`${key}En`]);
+    return clean(object[key]);
   };
 
-  const getLanguage = () => document.documentElement.lang === "en" ? "en" : "th";
-  let language = getLanguage();
-  const t = (key) => copy[language][key] || copy.th[key] || key;
-  const translated = (kind, value, field) => {
-    if (kind === "education") {
-      const educationKey = Object.keys(translatedData.en.education).find((key) => data.education?.[key] === value);
-      return language === "en" && educationKey ? translatedData.en.education[educationKey] : value;
-    }
-    const entry = translatedData.en?.[kind]?.[value];
-    return language === "en" && entry ? (field === "title" ? entry[0] : entry[1]) : value;
-  };
-  const setText = (selector, value) => $$(selector).forEach((element) => {
+  const setText = (selector, value, hideEmpty = true) => $$(selector).forEach((element) => {
     const text = clean(value);
     element.textContent = text;
-    element.hidden = !text;
+    if (hideEmpty) element.hidden = !text;
   });
-  const setImage = (selector, source) => {
-    const image = $(selector);
-    if (!image) return;
-    if (clean(source)) {
-      image.src = source;
-      image.addEventListener("error", () => { image.closest("figure, .portrait-wrap")?.setAttribute("hidden", ""); }, { once: true });
-    } else {
-      image.closest("figure, .portrait-wrap")?.setAttribute("hidden", "");
-    }
-  };
 
-  const nameParts = clean(data.name).split(/\s+/);
-  setText("[data-name]", data.name);
-  setText("[data-name-first]", nameParts.shift() || "");
-  setText("[data-name-last]", nameParts.join(" "));
-  setText("[data-name-en]", data.nameEn);
-  setText("[data-intro]", language === "en" ? translatedData.en.intro : data.introduction);
-  setImage("[data-portrait]", data.portrait);
-
-  const about = data.about || {};
-  const aboutIntro = language === "en" ? translatedData.en.about.introduction : about.introduction;
-  setText("[data-about-intro]", aboutIntro);
-  const aboutCardsRoot = $(`[data-about-cards]`);
-  const aboutItems = [
-    ["interests", "interestTitle", "interests"], ["studyGoal", "studyGoalTitle", "studyGoal"], ["futureGoal", "futureGoalTitle", "futureGoal"]
-  ].filter(([key]) => clean(about[key]));
-  aboutCardsRoot.innerHTML = aboutItems.map(([key, titleKey, translationKey], index) => {
-    const description = language === "en" ? translatedData.en.about[translationKey] : about[key];
-    return `<article class="about-card reveal"><span class="about-card-index">0${index + 1} / 03</span><h3>${escapeHTML(t(titleKey))}</h3><p>${escapeHTML(description)}</p></article>`;
-  }).join("");
-  const factValues = [
-    ["nicknameLabel", data.nickname, "nickname"], ["englishNameLabel", data.nameEn, "english"], ["birthLabel", data.birthDate, "birth"]
-  ].filter(([, value]) => clean(value));
-  const factsRoot = $(`[data-facts]`);
-  factsRoot.innerHTML = factValues.map(([labelKey, value, key]) => `<div class="fact"><span>${escapeHTML(t(labelKey))}</span><strong>${escapeHTML(value)}</strong><i aria-hidden="true">${key === "birth" ? "◷" : key === "english" ? "Aa" : "@"}</i></div>`).join("");
-  $("#about").hidden = !clean(aboutIntro) && !aboutItems.length && !factValues.length;
-
-  const education = data.education || {};
-  setText("[data-school]", translated("education", education.institution, "title"));
-  setText("[data-level]", translated("education", education.level, "title"));
-  setText("[data-field]", translated("education", education.field, "title"));
-  setText("[data-gpa]", education.gpa);
-  setText("[data-hero-gpa]", education.gpa);
-  setText("[data-year]", education.year);
-  setImage("[data-grade-image]", education.gradeImage);
-  $("[data-year-wrap]").hidden = !clean(education.year);
-  $("[data-grade-wrap]").hidden = !clean(education.gpa) && !clean(education.gradeImage);
-  $("#education").hidden = ![education.institution, education.level, education.field, education.gpa, education.year, education.gradeImage].some(clean);
-  $("[data-gpa-wrap]").hidden = !clean(education.gpa);
-
+  /* ---------- ไอคอน ---------- */
+  const svg = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
   const skillIcons = [
-    '<svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-13-4 16"/></svg>',
-    '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18M7 6h.01M10 6h.01M7 12h10M7 15h7"/></svg>',
-    '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2Z"/></svg>',
-    '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
-    '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="m8 11 8-4m-8 6 8 4"/></svg>',
-    '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4M7 8h4m-4 3h7"/></svg>',
-    '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="5" rx="1"/><rect x="3" y="10" width="18" height="5" rx="1"/><rect x="3" y="17" width="18" height="5" rx="1"/><path d="M7 5.5h.01M7 12.5h.01M7 19.5h.01M11 5.5h6M11 12.5h6M11 19.5h6"/></svg>',
-    '<svg viewBox="0 0 24 24"><path d="M5 12a10 10 0 0 1 14 0m-11 3a6 6 0 0 1 8 0m-5 3a2 2 0 0 1 2 0"/><circle cx="12" cy="20" r="1"/></svg>',
-    '<svg viewBox="0 0 24 24"><path d="M4 4v5h5m11 11v-5h-5M5 9a8 8 0 0 1 14-3l1 3M19 15a8 8 0 0 1-14 3l-1-3"/></svg>',
-    '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 1v5m6-5v5M9 18v5m6-5v5M1 9h5m-5 6h5m12-6h5m-5 6h5"/></svg>',
-    '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/></svg>',
-    '<svg viewBox="0 0 24 24"><path d="M14 3a7 7 0 0 0 7 7v9H3V5h9a7 7 0 0 1 2-2Z"/><path d="M8 9v4m4-4v7m4-7v3"/></svg>',
-    '<svg viewBox="0 0 24 24"><path d="M5 21h5l2-7-4-2-4 7a2 2 0 0 0 1 2ZM8 12l2-5 4 2-2 5m-2-6 2-5m5 6 4 5m-4-2 3-4"/></svg>',
-    '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/><circle cx="12" cy="12" r="2"/></svg>'
+    '<path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-13-4 16"/>',
+    '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>',
+    '<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+    '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    '<circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="m8 11 8-4m-8 6 8 4"/>',
+    '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+    '<rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/><path d="M7 6.5h.01M7 17.5h.01M11 6.5h6M11 17.5h6"/>',
+    '<path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0"/><circle cx="12" cy="19" r="1.2"/><path d="M2 9a14 14 0 0 1 20 0"/>',
+    '<path d="M2 12h5l2-5 4 10 2-5h7"/>',
+    '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/>',
+    '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/>',
+    '<path d="M14 14.8V4.5a2.5 2.5 0 0 0-5 0v10.3a4.5 4.5 0 1 0 5 0Z"/><path d="M11.5 9v7"/>',
+    '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>'
   ];
-  const skills = (data.skills || []).flatMap((group) => group.items || []).filter((item) => clean(typeof item === "string" ? item : item?.title));
-  const skillsRoot = $(`[data-skills]`);
-  skillsRoot.innerHTML = skills.map((item, index) => {
-    const title = typeof item === "string" ? item : item.title;
-    const description = typeof item === "string" ? "" : clean(item.description);
-    const shownTitle = translated("skills", title, "title");
-    const shownDescription = translated("skills", title, "description") || description;
-    return `<article class="skill-item reveal"><div class="skill-item-main"><span class="skill-number">${String(index + 1).padStart(2, "0")}</span><span class="skill-icon" aria-hidden="true">${skillIcons[index % skillIcons.length]}</span><div class="skill-copy"><h3>${escapeHTML(shownTitle)}</h3>${shownDescription ? `<p>${escapeHTML(shownDescription)}</p>` : ""}</div></div></article>`;
-  }).join("");
-  $("#skills").hidden = !skills.length;
-
-  const projects = (data.projects || []).filter((project) => clean(project?.title));
-  const projectsRoot = $(`[data-projects]`);
-  projectsRoot.innerHTML = projects.map((project, index) => {
-    const image = clean(project.image) ? `<figure class="project-image"><img src="${escapeHTML(project.image)}" alt="${escapeHTML(`ภาพประกอบ: ${project.title}`)}" loading="lazy"></figure>` : "";
-    const description = clean(project.description) ? `<p>${escapeHTML(project.description)}</p>` : "";
-    const link = clean(project.link) ? `<a class="project-link" href="${escapeHTML(project.link)}" target="_blank" rel="noreferrer" aria-label="${escapeHTML(`เปิดลิงก์ผลงาน ${project.title}`)}">↗</a>` : "";
-    return `<article class="project-card reveal" style="--card-order:${index}">${image}<div class="project-copy"><span class="project-number">${String(index + 1).padStart(2, "0")} <i aria-hidden="true"></i></span><div><h3>${escapeHTML(project.title)}</h3>${description}</div>${link}</div></article>`;
-  }).join("");
-  $("#projects").hidden = !projects.length;
-
-  const certificates = (data.certificates || []).filter((item) => clean(item?.title));
-  const certificatesRoot = $(`[data-certificates]`);
-  certificatesRoot.innerHTML = certificates.map((item, index) => {
-    const translation = translatedData.en?.certificates?.[item.title];
-    const title = language === "en" && translation ? translation[0] : item.title;
-    const description = language === "en" && translation ? translation[1] : clean(item.description);
-    const image = clean(item.image) ? `<button class="certificate-image" type="button" aria-expanded="false" aria-label="${escapeHTML(t("expandCertificate"))}"><img src="${escapeHTML(item.image)}" alt="${escapeHTML(`ภาพเกียรติบัตร: ${title}`)}" loading="lazy"><span class="expand-indicator" aria-hidden="true">＋</span></button>` : "";
-    return `<article class="certificate-card reveal" style="--card-order:${index}">${image}<div class="certificate-copy"><span class="certificate-number">0${index + 1} / 02</span><h3>${escapeHTML(title)}</h3>${description ? `<p>${escapeHTML(description)}</p>` : ""}</div></article>`;
-  }).join("");
-  const activities = (data.activities || []).filter((item) => clean(item?.title));
-  $(`[data-activities]`).innerHTML = activities.map((item) => `<article class="activity-card"><h4>${escapeHTML(item.title)}</h4>${clean(item.description) ? `<p>${escapeHTML(item.description)}</p>` : ""}</article>`).join("");
-  $("#activities").hidden = !activities.length;
-  $("#honors").hidden = !certificates.length && !activities.length;
-
-  const contacts = data.contacts || {};
-  const contactIcons = {
-    emailLabel: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
-    schoolEmailLabel: '<svg viewBox="0 0 24 24"><path d="M3 10h18M5 10V6l7-3 7 3v4M6 10v9m4-9v9m4-9v9m4-9v9M3 21h18"/></svg>',
-    githubLabel: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 18c-3 1-3-2-4-2m10 4v-3a3 3 0 0 0-.8-2.3c2.6-.3 5.3-1.3 5.3-5.8a4.5 4.5 0 0 0-1.2-3.1 4.2 4.2 0 0 0-.1-3.1S17.2 2.4 14 4a11 11 0 0 0-4 0C6.8 2.4 5.8 2.7 5.8 2.7a4.2 4.2 0 0 0-.1 3.1 4.5 4.5 0 0 0-1.2 3.1c0 4.5 2.7 5.5 5.3 5.8A3 3 0 0 0 9 17v3"/></svg>',
-    facebookLabel: '<span class="facebook-glyph">f</span>'
+  const icons = {
+    email: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
+    school: '<path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>',
+    github: '<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
+    facebook: '<path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5.5v4H8v7h4v-7h3l.5-4H12V7.8c0-.6.4-.8 1-.8h2V3Z"/>',
+    location: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    external: '<path d="M7 17 17 7M8 7h9v9"/>',
+    arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+    copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+    check: '<path d="m5 12 5 5L20 7"/>',
+    zoom: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/>',
+    play: '<path d="M7 4v16l13-8L7 4Z"/>'
   };
-  const contactEntries = [
-    { key: "emailLabel", value: contacts.email, href: contacts.email ? `mailto:${contacts.email}` : "" },
-    { key: "schoolEmailLabel", value: contacts.schoolEmail, href: contacts.schoolEmail ? `mailto:${contacts.schoolEmail}` : "" },
-    { key: "githubLabel", value: contacts.github, href: contacts.github },
-    { key: "facebookLabel", value: contacts.facebook, href: contacts.facebook, displayKey: "openFacebook" },
-    { key: "locationLabel", value: contacts.location, href: "" }
-  ].filter((entry) => clean(entry.value));
-  const contactsRoot = $(`[data-contacts]`);
-  contactsRoot.innerHTML = contactEntries.map((entry, index) => {
-    const external = entry.href && !entry.href.startsWith("mailto:");
-    const tag = entry.href ? "a" : "div";
-    const href = entry.href ? ` href="${escapeHTML(entry.href)}"${external ? ' target="_blank" rel="noreferrer"' : ""}` : "";
-    return `<${tag} class="contact-item reveal"${href}><span class="contact-icon" aria-hidden="true">${contactIcons[entry.key] || "↗"}</span><span class="contact-label">${escapeHTML(t(entry.key))}</span><strong>${escapeHTML(entry.displayKey ? t(entry.displayKey) : entry.value)}</strong><span class="contact-arrow" aria-hidden="true">${external ? "↗" : "→"}</span></${tag}>`;
-  }).join("");
-  $("#contact").hidden = !contactEntries.length;
 
-  function applyLanguage(nextLanguage, save = true) {
-    language = nextLanguage === "en" ? "en" : "th";
-    document.documentElement.lang = language;
+  /* ---------- แกลเลอรีสำหรับดูภาพขยาย ---------- */
+  let gallery = [];
+  const addToGallery = (src, title, description) => {
+    gallery.push({ src, title, description });
+    return gallery.length - 1;
+  };
+  const isUsableLink = (value) => /^(https?:|mailto:)/i.test(clean(value));
+
+  /* ---------- สร้างเนื้อหาจากข้อมูล ---------- */
+  const education = data.education || {};
+  const about = data.about || {};
+  const contacts = data.contacts || {};
+  const projects = (data.projects || []).filter((item) => clean(item?.title));
+  const certificates = (data.certificates || []).filter((item) => clean(item?.title));
+  const activities = (data.activities || []).filter((item) => clean(item?.title));
+  const skillGroups = (data.skills || []).map((group) => ({ ...group, items: (group.items || []).filter((item) => clean(typeof item === "string" ? item : item?.title)) })).filter((group) => group.items.length);
+
+  function renderHero() {
+    const nameParts = clean(data.name).split(/\s+/);
+    setText("[data-name]", data.name);
+    setText("[data-name-first]", nameParts[0] || "");
+    setText("[data-name-last]", nameParts.slice(1).join(" "));
+    setText("[data-name-en]", data.nameEn);
+    setText("[data-display-name]", language === "en" ? clean(data.nameEn) || clean(data.name) : clean(data.name));
+    setText("[data-role]", pick(data, "role"));
+    setText("[data-intro]", pick(data, "introduction"));
+    setText("[data-nickname]", pick(data, "nickname"));
+    $("[data-nickname-wrap]").hidden = !clean(data.nickname);
+    setText("[data-school-short]", pick(education, "institution"));
+
+    const portrait = $("[data-portrait]");
+    if (clean(data.portrait)) {
+      if (!portrait.getAttribute("src")) {
+        portrait.src = data.portrait;
+        portrait.addEventListener("error", () => $(".hero-visual").setAttribute("hidden", ""), { once: true });
+      }
+      portrait.alt = language === "en" ? `Portrait of ${clean(data.nameEn) || clean(data.name)}` : `รูปประจำตัวของ${clean(data.name)}`;
+    } else {
+      $(".hero-visual").hidden = true;
+    }
+
+    const stats = [
+      [t("statGpa"), clean(education.gpa)],
+      [t("statLevel"), pick(education, "level").replace(/^Vocational Certificate,\s*/i, "Voc. Cert. ")],
+      [t("statProjects"), projects.length ? String(projects.length) : ""],
+      [t("statCertificates"), certificates.length ? String(certificates.length) : ""]
+    ].filter(([, value]) => value);
+    $("[data-stats]").innerHTML = stats.map(([label, value]) => `<div class="stat"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("");
+  }
+
+  function renderAbout() {
+    const intro = pick(about, "introduction");
+    setText("[data-about-intro]", intro);
+    $(".about-lead").hidden = !intro;
+    const cards = [["interests", "interestTitle"], ["studyGoal", "studyGoalTitle"], ["futureGoal", "futureGoalTitle"]].filter(([key]) => clean(about[key]));
+    $("[data-about-cards]").innerHTML = cards.map(([key, titleKey], index) => `
+      <article class="about-card reveal">
+        <span class="card-index">${pad(index + 1)}</span>
+        <h3>${esc(t(titleKey))}</h3>
+        <p>${esc(pick(about, key))}</p>
+      </article>`).join("");
+    const facts = [
+      ["nicknameLabel", pick(data, "nickname")],
+      [language === "en" ? "thaiNameLabel" : "englishNameLabel", language === "en" ? clean(data.name) : clean(data.nameEn)],
+      ["birthLabel", pick(data, "birthDate")]
+    ].filter(([, value]) => value);
+    $("[data-facts]").innerHTML = facts.map(([labelKey, value]) => `<div class="fact"><dt>${esc(t(labelKey))}</dt><dd>${esc(value)}</dd></div>`).join("");
+    $("[data-facts]").hidden = !facts.length;
+    $("#about").hidden = !intro && !cards.length && !facts.length;
+  }
+
+  function renderEducation() {
+    setText("[data-school]", pick(education, "institution"));
+    setText("[data-field]", pick(education, "field"));
+    setText("[data-level]", pick(education, "level"));
+    setText("[data-year]", pick(education, "year"));
+    setText("[data-gpa]", education.gpa);
+    $("[data-level-wrap]").hidden = !clean(education.level);
+    $("[data-year-wrap]").hidden = !clean(education.year);
+    $("[data-gpa-wrap]").hidden = !clean(education.gpa);
+
+    const gradeButton = $("[data-grade-button]");
+    const gradeImage = $("[data-grade-image]");
+    if (clean(education.gradeImage)) {
+      if (!gradeImage.getAttribute("src")) {
+        gradeImage.src = education.gradeImage;
+        gradeImage.addEventListener("error", () => { gradeButton.hidden = true; }, { once: true });
+      }
+      gradeImage.alt = t("gradeAlt");
+      gradeButton.dataset.galleryIndex = addToGallery(education.gradeImage, t("gradeTitle"), clean(education.gpa) ? `${t("gpaLabel")} ${clean(education.gpa)}` : "");
+      gradeButton.setAttribute("aria-label", t("viewGrades"));
+    } else {
+      gradeButton.hidden = true;
+    }
+    $("[data-grade-wrap]").hidden = !clean(education.gpa) && !clean(education.gradeImage);
+    $("#education").hidden = !["institution", "level", "field", "gpa", "year", "gradeImage"].some((key) => clean(education[key]));
+  }
+
+  function renderSkills() {
+    let iconIndex = 0;
+    $("[data-skills]").innerHTML = skillGroups.map((group, groupIndex) => {
+      const items = group.items.map((item) => {
+        const skill = typeof item === "string" ? { title: item } : item;
+        const icon = skillIcons[iconIndex++ % skillIcons.length];
+        const description = pick(skill, "description");
+        const tags = (skill.tags || []).map(clean).filter(Boolean);
+        return `
+          <article class="skill-card reveal">
+            <span class="skill-icon">${svg(icon)}</span>
+            <div class="skill-copy">
+              <h4>${esc(pick(skill, "title"))}</h4>
+              ${description ? `<p>${esc(description)}</p>` : ""}
+              ${tags.length ? `<ul class="tag-list" aria-label="${language === "en" ? "Tools" : "เครื่องมือ"}">${tags.map((tag) => `<li>${esc(tag)}</li>`).join("")}</ul>` : ""}
+            </div>
+          </article>`;
+      }).join("");
+      const category = pick(group, "category");
+      return `
+        <div class="skill-group">
+          ${category ? `<h3 class="skill-group-title reveal"><span class="kicker-num">${String.fromCharCode(65 + groupIndex)}</span>${esc(category)}<span class="skill-group-count">${group.items.length} ${esc(t("skillsCount"))}</span></h3>` : ""}
+          <div class="skills-grid">${items}</div>
+        </div>`;
+    }).join("");
+    $("#skills").hidden = !skillGroups.length;
+  }
+
+  function renderProjects() {
+    $("[data-projects]").innerHTML = projects.map((project, index) => {
+      const title = pick(project, "title");
+      const description = pick(project, "description");
+      const media = clean(project.image)
+        ? `<button class="project-media" type="button" data-gallery-index="${addToGallery(project.image, title, description)}" aria-label="${esc(`${t("enlarge")}: ${title}`)}">
+             <img src="${esc(project.image)}" alt="${esc(title)}" loading="lazy">
+             <span class="zoom-badge">${svg(icons.zoom)}</span>
+           </button>`
+        : "";
+      const links = [
+        isUsableLink(project.link) ? `<a class="link-pill link-pill-primary" href="${esc(project.link)}" target="_blank" rel="noopener noreferrer">${svg(icons.external)}<span>${esc(t("openProject"))}</span></a>` : "",
+        isUsableLink(project.repo) ? `<a class="link-pill" href="${esc(project.repo)}" target="_blank" rel="noopener noreferrer">${svg(icons.github)}<span>${esc(t("sourceCode"))}</span></a>` : ""
+      ].join("");
+      const featured = project.featured ? " is-featured" : "";
+      return `
+        <article class="project-card reveal${featured}">
+          ${media}
+          <div class="project-body">
+            <div class="project-meta">
+              <span class="project-number">${pad(index + 1)}</span>
+              ${project.featured ? `<span class="badge">${esc(t("featured"))}</span>` : ""}
+              ${clean(project.tag) ? `<span class="project-tag">${esc(project.tag)}</span>` : ""}
+            </div>
+            <h3>${esc(title)}</h3>
+            ${description ? `<p>${esc(description)}</p>` : ""}
+            ${links ? `<div class="project-links">${links}</div>` : ""}
+          </div>
+        </article>`;
+    }).join("");
+    $("#projects").hidden = !projects.length;
+  }
+
+  function renderHonors() {
+    $("[data-certificates]").innerHTML = certificates.map((item, index) => {
+      const title = pick(item, "title");
+      const description = pick(item, "description");
+      const media = clean(item.image)
+        ? `<button class="certificate-media" type="button" data-gallery-index="${addToGallery(item.image, title, description)}" aria-label="${esc(`${t("enlarge")}: ${title}`)}">
+             <img src="${esc(item.image)}" alt="${esc(`${t("certificateAlt")}: ${title}`)}" loading="lazy">
+             <span class="zoom-badge">${svg(icons.zoom)}</span>
+           </button>`
+        : "";
+      return `
+        <article class="certificate-card reveal">
+          ${media}
+          <div class="certificate-body">
+            <span class="card-index">${pad(index + 1)} / ${pad(certificates.length)}</span>
+            <h3>${esc(title)}</h3>
+            ${description ? `<p>${esc(description)}</p>` : ""}
+          </div>
+        </article>`;
+    }).join("");
+    $("[data-activities]").innerHTML = activities.map((item) => `
+      <article class="activity-card reveal"><h4>${esc(pick(item, "title"))}</h4>${pick(item, "description") ? `<p>${esc(pick(item, "description"))}</p>` : ""}</article>`).join("");
+    $("#activities").hidden = !activities.length;
+    $("[data-certificates]").hidden = !certificates.length;
+    $("#honors").hidden = !certificates.length && !activities.length;
+  }
+
+  function renderContacts() {
+    const shortUrl = (url) => clean(url).replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
+    const entries = [
+      { key: "emailLabel", icon: icons.email, value: clean(contacts.email), href: clean(contacts.email) ? `mailto:${clean(contacts.email)}` : "", copyable: true },
+      { key: "schoolEmailLabel", icon: icons.school, value: clean(contacts.schoolEmail), href: clean(contacts.schoolEmail) ? `mailto:${clean(contacts.schoolEmail)}` : "", copyable: true },
+      { key: "githubLabel", icon: icons.github, value: shortUrl(contacts.github), href: clean(contacts.github) },
+      { key: "facebookLabel", icon: icons.facebook, value: clean(contacts.facebook) ? t("openFacebook") : "", href: clean(contacts.facebook) },
+      { key: "locationLabel", icon: icons.location, value: pick(contacts, "location"), href: "" }
+    ].filter((entry) => entry.value);
+
+    $("[data-contacts]").innerHTML = entries.map((entry) => {
+      const external = entry.href && !entry.href.startsWith("mailto:");
+      const linkAttrs = external ? ' target="_blank" rel="noopener noreferrer"' : "";
+      const main = `
+        <span class="contact-icon">${svg(entry.icon)}</span>
+        <span class="contact-text"><span class="contact-label">${esc(t(entry.key))}</span><strong>${esc(entry.value)}</strong></span>`;
+      const body = entry.href
+        ? `<a class="contact-link" href="${esc(entry.href)}"${linkAttrs}>${main}<span class="contact-arrow">${svg(external ? icons.external : icons.arrow)}</span></a>`
+        : `<div class="contact-link">${main}</div>`;
+      const copyButton = entry.copyable
+        ? `<button class="copy-button" type="button" data-copy="${esc(entry.value)}" aria-label="${esc(`${t("copyAria")} ${entry.value}`)}">${svg(icons.copy)}<span>${esc(t("copy"))}</span></button>`
+        : "";
+      return `<div class="contact-card reveal${entry.copyable ? " has-copy" : ""}">${body}${copyButton}</div>`;
+    }).join("");
+    $("#contact").hidden = !entries.length;
+  }
+
+  function renderStaticText() {
+    root.lang = language;
     $$("[data-i18n]").forEach((element) => {
-      const key = element.dataset.i18n;
-      if (copy[language][key]) element.innerHTML = copy[language][key];
+      const value = copy[language][element.dataset.i18n];
+      if (value != null) element.textContent = value;
     });
     $$("[data-i18n-aria]").forEach((element) => element.setAttribute("aria-label", t(element.dataset.i18nAria)));
-    document.title = t("pageTitle");
-    $$(".language-toggle").forEach((languageButton) => {
-      languageButton.textContent = language === "th" ? "EN" : "TH";
-      languageButton.setAttribute("aria-label", language === "th" ? "Switch to English" : "เปลี่ยนเป็นภาษาไทย");
-      languageButton.setAttribute("title", language === "th" ? "English" : "ภาษาไทย");
+    const name = language === "en" ? clean(data.nameEn) || clean(data.name) : clean(data.name);
+    document.title = `${name} | ${t("pageTitle")}`;
+    setText("[data-year-now]", new Date().getFullYear() + (language === "th" ? 543 : 0));
+    $$(".language-toggle").forEach((button) => {
+      button.textContent = language === "th" ? "EN" : "TH";
+      button.setAttribute("aria-label", t("toEnglish"));
+      button.title = t("toEnglish");
+      button.lang = language === "th" ? "en" : "th";
     });
-    const contactIntro = $(".contact-heading > p:last-child");
-    if (contactIntro) contactIntro.textContent = t("contactIntro");
-    // Rebuild text driven by the language setting; the source data file stays unchanged.
-    setText("[data-intro]", language === "en" ? translatedData.en.intro : data.introduction);
-    setText("[data-about-intro]", language === "en" ? translatedData.en.about.introduction : about.introduction);
-    aboutItems.forEach(([key, titleKey, translationKey], index) => {
-      const card = $$(".about-card")[index];
-      if (!card) return;
-      card.querySelector("h3").textContent = t(titleKey);
-      card.querySelector("p").textContent = language === "en" ? translatedData.en.about[translationKey] : about[key];
-    });
-    factValues.forEach(([labelKey], index) => {
-      const label = $$(".fact > span")[index];
-      if (label) label.textContent = t(labelKey);
-    });
-    setText("[data-level]", translated("education", education.level, "title"));
-    setText("[data-field]", translated("education", education.field, "title"));
-    setText("[data-school]", translated("education", education.institution, "title"));
-    skills.forEach((item, index) => {
-      const title = typeof item === "string" ? item : item.title;
-      const description = typeof item === "string" ? "" : clean(item.description);
-      const itemElement = $$(".skill-item")[index];
-      if (!itemElement) return;
-      itemElement.querySelector("h3").textContent = translated("skills", title, "title");
-      const paragraph = itemElement.querySelector("p");
-      if (paragraph) paragraph.textContent = translated("skills", title, "description") || description;
-    });
-    certificates.forEach((item, index) => {
-      const card = $$(".certificate-card")[index];
-      if (!card) return;
-      const translation = translatedData.en?.certificates?.[item.title];
-      card.querySelector("h3").textContent = language === "en" && translation ? translation[0] : item.title;
-      const paragraph = card.querySelector("p");
-      if (paragraph) paragraph.textContent = language === "en" && translation ? translation[1] : clean(item.description);
-      const imageButton = card.querySelector(".certificate-image");
-      if (imageButton) {
-        imageButton.setAttribute("aria-label", imageButton.getAttribute("aria-expanded") === "true" ? t("collapseCertificate") : t("expandCertificate"));
-        imageButton.querySelector("img").alt = `${language === "en" ? "Certificate image:" : "ภาพเกียรติบัตร:"} ${card.querySelector("h3").textContent}`;
-      }
-    });
-    contactEntries.forEach((entry, index) => {
-      const label = $$(".contact-item .contact-label")[index];
-      const value = $$(".contact-item strong")[index];
-      if (label) label.textContent = t(entry.key);
-      if (value) value.textContent = entry.displayKey ? t(entry.displayKey) : entry.value;
-    });
-    if (save) {
-      try { localStorage.setItem("portfolio-language", language); } catch (_) { /* ภาษาเปลี่ยนได้ แม้เบราว์เซอร์ไม่อนุญาตให้บันทึก */ }
+  }
+
+  let firstRender = true;
+  function render() {
+    gallery = [];
+    renderStaticText();
+    renderHero();
+    renderAbout();
+    renderEducation();
+    renderSkills();
+    renderProjects();
+    renderHonors();
+    renderContacts();
+    updateThemeButtons();
+    if (firstRender) {
+      firstRender = false;
+      setupReveal();
+    } else {
+      $$(".reveal").forEach((element) => element.classList.add("is-visible"));
     }
   }
-  applyLanguage(language, false);
-  $$(".language-toggle").forEach((button) => button.addEventListener("click", () => applyLanguage(language === "th" ? "en" : "th")));
 
-  const themeButtons = $$(".theme-toggle");
-  function applyTheme(theme, save = true) {
-    const nextTheme = theme === "light" ? "light" : "dark";
-    document.documentElement.dataset.theme = nextTheme;
-    const themeColor = $("meta[name='theme-color']");
-    if (themeColor) themeColor.content = nextTheme === "dark" ? "#17151c" : "#f8f6fa";
-    themeButtons.forEach((themeButton) => {
-      themeButton.setAttribute("aria-pressed", String(nextTheme === "dark"));
-      themeButton.setAttribute("aria-label", nextTheme === "dark" ? (language === "th" ? "เปลี่ยนเป็นโหมดสว่าง" : "Switch to light theme") : (language === "th" ? "เปลี่ยนเป็นโหมดมืด" : "Switch to dark theme"));
-      themeButton.setAttribute("title", themeButton.getAttribute("aria-label"));
+  /* ---------- ภาษา ---------- */
+  function setLanguage(next) {
+    language = next === "en" ? "en" : "th";
+    try { localStorage.setItem("portfolio-language", language); } catch (_) { /* เปลี่ยนภาษาได้แม้บันทึกไม่ได้ */ }
+    render();
+  }
+  $$(".language-toggle").forEach((button) => button.addEventListener("click", () => setLanguage(language === "th" ? "en" : "th")));
+
+  /* ---------- ธีม ---------- */
+  function updateThemeButtons() {
+    const dark = root.dataset.theme !== "light";
+    const meta = $("meta[name='theme-color']");
+    if (meta) meta.content = dark ? "#121016" : "#f7f5fa";
+    $$(".theme-toggle").forEach((button) => {
+      const label = dark ? t("toLight") : t("toDark");
+      button.setAttribute("aria-label", label);
+      button.title = label;
     });
-    if (save) {
-      try { localStorage.setItem("portfolio-theme", nextTheme); } catch (_) { /* ธีมยังเปลี่ยนได้ในหน้านี้ */ }
+  }
+  $$(".theme-toggle").forEach((button) => button.addEventListener("click", () => {
+    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    try { localStorage.setItem("portfolio-theme", root.dataset.theme); } catch (_) { /* ธีมยังเปลี่ยนได้ในหน้านี้ */ }
+    updateThemeButtons();
+  }));
+
+  /* ---------- ปุ่มคัดลอกอีเมล ---------- */
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) {
+      const field = document.createElement("textarea");
+      field.value = text;
+      field.setAttribute("readonly", "");
+      field.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+      document.body.appendChild(field);
+      field.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+      field.remove();
+      return ok;
     }
   }
-  applyTheme(document.documentElement.dataset.theme, false);
-  themeButtons.forEach((themeButton) => themeButton.addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark")));
-
-  const certificateGrid = $(`[data-certificates]`);
-  certificateGrid.addEventListener("click", (event) => {
-    const button = event.target.closest(".certificate-image");
+  document.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-copy]");
     if (!button) return;
-    const expanded = button.getAttribute("aria-expanded") !== "true";
-    button.setAttribute("aria-expanded", String(expanded));
-    button.closest(".certificate-card").classList.toggle("is-expanded", expanded);
-    button.setAttribute("aria-label", expanded ? t("collapseCertificate") : t("expandCertificate"));
-    button.querySelector(".expand-indicator").textContent = expanded ? "−" : "＋";
+    const ok = await copyText(button.dataset.copy);
+    if (!ok) return;
+    const label = button.querySelector("span");
+    button.classList.add("is-copied");
+    button.querySelector("svg").innerHTML = icons.check;
+    label.textContent = t("copied");
+    clearTimeout(button._timer);
+    button._timer = setTimeout(() => {
+      button.classList.remove("is-copied");
+      button.querySelector("svg").innerHTML = icons.copy;
+      label.textContent = t("copy");
+    }, 1800);
   });
 
-  const desktopNav = $(".desktop-nav");
-  const mobileDock = $(".mobile-dock");
-  const moreButton = $(".dock-more");
-  const moreMenu = $(".mobile-more-menu");
-  moreButton.addEventListener("click", () => {
-    const opened = moreButton.getAttribute("aria-expanded") === "true";
-    moreButton.setAttribute("aria-expanded", String(!opened));
-    moreMenu.hidden = opened;
-  });
-  mobileDock.addEventListener("click", (event) => {
-    const link = event.target.closest("a[href^='#']");
-    if (!link) return;
-    moreMenu.hidden = true;
-    moreButton.setAttribute("aria-expanded", "false");
+  /* ---------- หน้าต่างดูภาพขยาย ---------- */
+  const lightbox = $(".lightbox");
+  const lightboxImage = $(".lightbox-image", lightbox);
+  let currentIndex = 0;
+  let lastTrigger = null;
+  function showImage(index) {
+    if (!gallery.length) return;
+    currentIndex = (index + gallery.length) % gallery.length;
+    const item = gallery[currentIndex];
+    lightboxImage.src = item.src;
+    lightboxImage.alt = item.title;
+    $(".lightbox-title", lightbox).textContent = item.title;
+    $(".lightbox-desc", lightbox).textContent = item.description || "";
+    $(".lightbox-desc", lightbox).hidden = !item.description;
+    $(".lightbox-count", lightbox).textContent = `${pad(currentIndex + 1)} / ${pad(gallery.length)}`;
+    const single = gallery.length < 2;
+    $$("[data-lightbox='prev'], [data-lightbox='next']", lightbox).forEach((button) => { button.hidden = single; });
+  }
+  function openLightbox(index, trigger) {
+    lastTrigger = trigger || null;
+    showImage(index);
+    if (typeof lightbox.showModal === "function") lightbox.showModal();
+    else lightbox.setAttribute("open", "");
+    root.classList.add("has-lightbox");
+  }
+  function closeLightbox() {
+    if (lightbox.open && typeof lightbox.close === "function") lightbox.close();
+    else lightbox.removeAttribute("open");
+  }
+  lightbox.addEventListener("close", () => {
+    root.classList.remove("has-lightbox");
+    lastTrigger?.focus({ preventScroll: true });
   });
   document.addEventListener("click", (event) => {
-    if (!mobileDock.contains(event.target)) {
-      moreMenu.hidden = true;
-      moreButton.setAttribute("aria-expanded", "false");
+    const trigger = event.target.closest("[data-gallery-index]");
+    if (trigger) {
+      openLightbox(Number(trigger.dataset.galleryIndex), trigger);
+      return;
     }
+    const action = event.target.closest("[data-lightbox]")?.dataset.lightbox;
+    if (action === "prev") showImage(currentIndex - 1);
+    else if (action === "next") showImage(currentIndex + 1);
+    else if (action === "close") closeLightbox();
+    else if (lightbox.open && (event.target === lightbox || event.target.classList.contains("lightbox-stage"))) closeLightbox();
   });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && moreButton.getAttribute("aria-expanded") === "true") {
-      moreMenu.hidden = true;
-      moreButton.setAttribute("aria-expanded", "false");
-      moreButton.focus();
-    }
+  lightbox.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") showImage(currentIndex - 1);
+    if (event.key === "ArrowRight") showImage(currentIndex + 1);
+  });
+  let touchStartX = null;
+  lightbox.addEventListener("touchstart", (event) => { touchStartX = event.touches[0].clientX; }, { passive: true });
+  lightbox.addEventListener("touchend", (event) => {
+    if (touchStartX == null) return;
+    const deltaX = event.changedTouches[0].clientX - touchStartX;
+    touchStartX = null;
+    if (Math.abs(deltaX) > 50) showImage(currentIndex + (deltaX < 0 ? 1 : -1));
   });
 
-  document.documentElement.classList.add("js-enabled");
-  const revealItems = $$(".reveal");
-  [".about-card", ".skill-item", ".project-card", ".certificate-card"].forEach((selector) => {
-    $$(selector).forEach((element, index) => element.style.setProperty("--reveal-delay", `${Math.min(index, 5) * 55}ms`));
-  });
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  if (reducedMotion.matches || !("IntersectionObserver" in window)) {
-    revealItems.forEach((element) => element.classList.add("is-visible"));
-  } else {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
+  /* ---------- แอนิเมชันเมื่อเลื่อนถึง ---------- */
+  function setupReveal() {
+    root.classList.add("js-reveal");
+    const items = $$(".reveal");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !("IntersectionObserver" in window)) {
+      items.forEach((element) => element.classList.add("is-visible"));
+      return;
+    }
+    [".about-card", ".skill-card", ".project-card", ".certificate-card", ".contact-card"].forEach((selector) => {
+      $$(selector).forEach((element, index) => element.style.setProperty("--reveal-delay", `${(index % 3) * 70}ms`));
+    });
+    const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         entry.target.classList.add("is-visible");
         observer.unobserve(entry.target);
       });
-    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
-    revealItems.forEach((element) => revealObserver.observe(element));
+    }, { threshold: 0.06, rootMargin: "0px 0px -30px 0px" });
+    items.forEach((element) => observer.observe(element));
   }
 
-  const sections = $$("main section[id]").filter((section) => !section.hidden);
-  const navLinks = [...$$(".desktop-nav a[href^='#'], .mobile-dock a[href^='#'], .mobile-more-menu a[href^='#']")];
-  const updateActive = (id) => navLinks.forEach((link) => {
+  render();
+
+  /* ---------- เมนูที่กำลังดูอยู่ ---------- */
+  const navLinks = $$(".desktop-nav a, .mobile-dock a");
+  const setActive = (id) => navLinks.forEach((link) => {
     const active = link.getAttribute("href") === `#${id}`;
     link.classList.toggle("is-active", active);
-    if (active) link.setAttribute("aria-current", "location");
+    if (active) link.setAttribute("aria-current", "true");
     else link.removeAttribute("aria-current");
   });
   if ("IntersectionObserver" in window) {
-    const activeObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => { if (entry.isIntersecting) updateActive(entry.target.id); });
-    }, { rootMargin: "-34% 0px -58% 0px", threshold: 0 });
-    sections.forEach((section) => activeObserver.observe(section));
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => { if (entry.isIntersecting) setActive(entry.target.id); });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    $$("main section[id]").filter((section) => !section.hidden).forEach((section) => sectionObserver.observe(section));
   }
 
+  /* ---------- แถบความคืบหน้า ส่วนหัว และปุ่มกลับด้านบน ---------- */
   const progress = $(".scroll-progress span");
   const backToTop = $(".back-to-top");
   const header = $(".site-header");
-  let lastScroll = window.scrollY;
+  let lastY = window.scrollY;
   let ticking = false;
-  const updateScrollState = () => {
+  const onScroll = () => {
+    const y = window.scrollY;
     const range = document.documentElement.scrollHeight - window.innerHeight;
-    const amount = range > 0 ? Math.min(100, Math.max(0, window.scrollY / range * 100)) : 0;
-    progress.style.transform = `scaleX(${amount / 100})`;
-    backToTop.classList.toggle("is-visible", window.scrollY > 580);
-    const currentY = window.scrollY;
-    const focusedInsideHeader = header.contains(document.activeElement);
-    if (currentY < 50 || focusedInsideHeader || moreButton.getAttribute("aria-expanded") === "true") {
-      header.classList.remove("is-hidden");
-    } else if (currentY > lastScroll + 6) {
-      header.classList.add("is-hidden");
-    } else if (currentY < lastScroll - 5) {
-      header.classList.remove("is-hidden");
-    }
-    lastScroll = currentY;
+    progress.style.transform = `scaleX(${range > 0 ? Math.min(1, Math.max(0, y / range)) : 0})`;
+    backToTop.classList.toggle("is-visible", y > 600);
+    if (y < 80 || header.contains(document.activeElement)) header.classList.remove("is-hidden");
+    else if (y > lastY + 8) header.classList.add("is-hidden");
+    else if (y < lastY - 6) header.classList.remove("is-hidden");
+    lastY = y;
     ticking = false;
   };
+  header.addEventListener("focusin", () => header.classList.remove("is-hidden"));
   window.addEventListener("scroll", () => {
     if (ticking) return;
     ticking = true;
-    window.requestAnimationFrame(updateScrollState);
+    requestAnimationFrame(onScroll);
   }, { passive: true });
-  updateScrollState();
+  onScroll();
 })();
