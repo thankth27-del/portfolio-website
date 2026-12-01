@@ -1,67 +1,110 @@
 /*
  * แก้ไขข้อมูลเว็บไซต์ได้จากไฟล์นี้ไฟล์เดียว
- * รูปภาพให้วางใน assets/images/ แล้วใส่เส้นทางแบบตัวอย่าง
- * แก้ไขรายการผลงานและกิจกรรมได้ในส่วน projects และ activities
- * อย่าใส่ข้อมูลส่วนตัวที่ไม่ต้องการเผยแพร่บนอินเทอร์เน็ต
+ *
+ * - ช่องที่ลงท้ายด้วย En คือข้อความภาษาอังกฤษ (แสดงเมื่อกดปุ่ม EN)
+ *   ถ้าเว้นว่างหรือไม่ใส่ เว็บไซต์จะแสดงข้อความภาษาไทยแทน
+ * - รูปภาพให้วางใน assets/images/ แล้วใส่เส้นทางแบบตัวอย่าง
+ * - ช่องที่ว่าง ("") จะถูกซ่อนบนหน้าเว็บโดยอัตโนมัติ
+ * - อย่าใส่ข้อมูลส่วนตัวที่ไม่ต้องการเผยแพร่บนอินเทอร์เน็ต
  */
 window.portfolioData = {
   name: "ประภัสพงษ์ ศรีกำพล",
   nameEn: "Prapatpong Srikampol",
-  nickname: "thank (แต็งค์)",
+  nickname: "แต็งค์ (Thank)",
+  nicknameEn: "Thank",
   portrait: "assets/images/profile/portrait.jpg",
   birthDate: "16 มิถุนายน",
-  introduction: "นักศึกษาสาขาเทคโนโลยีสารสนเทศ มีความสนใจด้านเทคโนโลยีสารสนเทศ การพัฒนาซอฟต์แวร์ IoT และวิศวกรรมอิเล็กทรอนิกส์ ชอบเรียนรู้ผ่านการลงมือทำและพัฒนาโครงงานของตนเอง",
+  birthDateEn: "16 June",
+  role: "นักศึกษาเทคโนโลยีสารสนเทศ",
+  roleEn: "Information Technology Student",
+  introduction: "นักศึกษาสาขาเทคโนโลยีสารสนเทศ สนใจการพัฒนาซอฟต์แวร์ IoT และอิเล็กทรอนิกส์ ชอบเรียนรู้ผ่านการลงมือทำและพัฒนาโครงงานของตนเอง",
+  introductionEn: "An Information Technology student interested in software development, IoT and electronics. I enjoy learning by doing and building my own projects.",
+
   about: {
     introduction: "ผมเป็นนักศึกษาระดับประกาศนียบัตรวิชาชีพ ชั้นปีที่ 2 สาขาเทคโนโลยีสารสนเทศ มีความสนใจด้านคอมพิวเตอร์ เทคโนโลยี และการพัฒนาสิ่งใหม่ ๆ ชอบเรียนรู้ผ่านการลงมือทำและทดลองสร้างผลงานด้วยตนเอง",
+    introductionEn: "I am a second-year Vocational Certificate student in Information Technology. I am interested in computers, technology and building new things, and I enjoy learning through hands-on practice.",
     interests: "ผมสนใจด้านเทคโนโลยีสารสนเทศ การเขียนโปรแกรม การพัฒนาเว็บไซต์ ระบบเครือข่ายคอมพิวเตอร์ รวมถึงเทคโนโลยี IoT อิเล็กทรอนิกส์ และระบบสมองกลฝังตัว",
+    interestsEn: "Information technology, programming, web development and computer networks, as well as IoT, electronics and embedded systems — especially how hardware and software work together.",
     studyGoal: "ผมต้องการพัฒนาความรู้และทักษะด้านเทคโนโลยีให้มากขึ้น ทั้งด้านการเขียนโปรแกรม การออกแบบระบบ และการทำงานกับอุปกรณ์อิเล็กทรอนิกส์ พร้อมเรียนรู้จากการทำโครงงานและประสบการณ์จริง",
-    futureGoal: "ผมตั้งใจศึกษาต่อในระดับที่สูงขึ้นในสาขาที่เกี่ยวข้องกับเทคโนโลยีสารสนเทศหรือวิศวกรรม เพื่อนำความรู้ไปต่อยอดในการทำงานด้านเทคโนโลยีและการพัฒนานวัตกรรม"
+    studyGoalEn: "To deepen my skills in programming, system design and working with electronic devices, and to learn through projects and real experience.",
+    futureGoal: "ผมตั้งใจศึกษาต่อในระดับที่สูงขึ้นในสาขาที่เกี่ยวข้องกับเทคโนโลยีสารสนเทศหรือวิศวกรรม เพื่อนำความรู้ไปต่อยอดในการทำงานด้านเทคโนโลยีและการพัฒนานวัตกรรม",
+    futureGoalEn: "To continue my studies in information technology or engineering, and build on that knowledge in technology, software development and innovation."
   },
+
   education: {
-    institution: "วิทยาลัยเทคโนโลยีสยามบริหารธุรกิจ (Siam Business Administration Technological College) สะพานใหม่",
-    level: "ปวช.2",
-    field: "เทคโนโลยีสารสนเทศ (Information Technology: IT)",
+    institution: "วิทยาลัยเทคโนโลยีสยามบริหารธุรกิจ สะพานใหม่",
+    institutionEn: "Siam Business Administration Technological College, Saphan Mai",
+    level: "ปวช. ชั้นปีที่ 2",
+    levelEn: "Vocational Certificate, Year 2",
+    field: "สาขาเทคโนโลยีสารสนเทศ (Information Technology)",
+    fieldEn: "Information Technology (IT)",
     year: "",
     gpa: "3.93",
     gradeImage: "assets/images/activities/ผลการเรียน.png"
   },
+
   skills: [
-    { category: "ด้านเทคโนโลยีสารสนเทศ", items: [
-      { title: "การเขียนโปรแกรม", description: "มีพื้นฐานการเขียนโปรแกรม Python และ C# สามารถใช้ตัวแปร เงื่อนไข ฟังก์ชัน และโครงสร้างการทำงานเบื้องต้น" },
-      { title: "การพัฒนาเว็บไซต์", description: "มีความรู้พื้นฐานด้าน HTML, CSS และ JavaScript รวมถึงการออกแบบหน้าเว็บไซต์" },
-      { title: "การพัฒนาซอฟต์แวร์", description: "เคยศึกษาและพัฒนาเว็บแอปพลิเคชันด้วย C# และ ASP.NET Core" },
-      { title: "การจัดการฐานข้อมูล", description: "มีพื้นฐานการจัดการฐานข้อมูล SQLite และการใช้งาน SQL" },
-      { title: "ระบบเครือข่ายคอมพิวเตอร์", description: "มีความรู้พื้นฐานเกี่ยวกับ IP Address, DHCP, DNS และการกำหนดค่าเครือข่าย" },
-      { title: "ระบบปฏิบัติการ", description: "มีประสบการณ์ใช้งาน Windows 11 และ Ubuntu Linux" },
-      { title: "การดูแลเซิร์ฟเวอร์", description: "เคยทดลองตั้งค่า Windows Server ในด้าน DHCP, DNS และ RRAS" }
+    { category: "ด้านเทคโนโลยีสารสนเทศ", categoryEn: "Information Technology", items: [
+      { title: "การเขียนโปรแกรม", titleEn: "Programming", description: "มีพื้นฐานการเขียนโปรแกรม Python และ C# ใช้ตัวแปร เงื่อนไข ฟังก์ชัน และโครงสร้างการทำงานเบื้องต้นได้", descriptionEn: "Foundations in Python and C#, including variables, conditions, functions and basic program structure.", tags: ["Python", "C#"] },
+      { title: "การพัฒนาเว็บไซต์", titleEn: "Web development", description: "มีความรู้พื้นฐานด้าน HTML, CSS และ JavaScript รวมถึงการออกแบบหน้าเว็บไซต์", descriptionEn: "Basic HTML, CSS and JavaScript, including webpage layout and design.", tags: ["HTML", "CSS", "JavaScript"] },
+      { title: "การพัฒนาซอฟต์แวร์", titleEn: "Software development", description: "เคยศึกษาและพัฒนาเว็บแอปพลิเคชันด้วย C# และ ASP.NET Core", descriptionEn: "Studied and built web applications with C# and ASP.NET Core.", tags: ["ASP.NET Core"] },
+      { title: "การจัดการฐานข้อมูล", titleEn: "Databases", description: "มีพื้นฐานการจัดการฐานข้อมูล SQLite และการใช้งาน SQL", descriptionEn: "Foundations in SQLite databases and SQL queries.", tags: ["SQLite", "SQL"] },
+      { title: "ระบบเครือข่ายคอมพิวเตอร์", titleEn: "Computer networks", description: "มีความรู้พื้นฐานเกี่ยวกับ IP Address, DHCP, DNS และการกำหนดค่าเครือข่าย", descriptionEn: "Basic IP addressing, DHCP, DNS and network configuration.", tags: ["DHCP", "DNS"] },
+      { title: "ระบบปฏิบัติการ", titleEn: "Operating systems", description: "มีประสบการณ์ใช้งาน Windows 11 และ Ubuntu Linux", descriptionEn: "Hands-on with Windows 11 and Ubuntu Linux.", tags: ["Windows", "Linux"] },
+      { title: "การดูแลเซิร์ฟเวอร์", titleEn: "Server administration", description: "เคยทดลองตั้งค่า Windows Server ในด้าน DHCP, DNS และ RRAS", descriptionEn: "Configured DHCP, DNS and RRAS on Windows Server.", tags: ["Windows Server"] }
     ] },
-    { category: "ด้านวิศวกรรมและเทคโนโลยี", items: [
-      { title: "Internet of Things (IoT)", description: "ศึกษาการสร้างระบบอัจฉริยะที่เชื่อมต่อกับเซนเซอร์และไมโครคอนโทรลเลอร์" },
-      { title: "อิเล็กทรอนิกส์", description: "มีความสนใจและศึกษาอุปกรณ์อิเล็กทรอนิกส์และการทำงานของวงจรพื้นฐาน" },
-      { title: "ระบบสมองกลฝังตัว", description: "ศึกษาการเขียนโปรแกรมควบคุมอุปกรณ์ผ่านไมโครคอนโทรลเลอร์" },
-      { title: "ไมโครคอนโทรลเลอร์", description: "มีประสบการณ์ทดลองใช้งาน Arduino UNO ผ่าน Tinkercad" },
-      { title: "เซนเซอร์", description: "ศึกษาการใช้งานเซนเซอร์วัดแรงกดและเซนเซอร์วัดอุณหภูมิ" },
-      { title: "การบัดกรีอุปกรณ์อิเล็กทรอนิกส์ (Soldering)", description: "สามารถบัดกรีและเชื่อมต่ออุปกรณ์อิเล็กทรอนิกส์บนแผงวงจร รวมถึงงานประกอบวงจรเบื้องต้น" }
+    { category: "ด้านวิศวกรรมและอิเล็กทรอนิกส์", categoryEn: "Engineering & Electronics", items: [
+      { title: "Internet of Things (IoT)", titleEn: "Internet of Things (IoT)", description: "ศึกษาการสร้างระบบอัจฉริยะที่เชื่อมต่อกับเซนเซอร์และไมโครคอนโทรลเลอร์", descriptionEn: "Learning to build connected systems with sensors and microcontrollers." },
+      { title: "อิเล็กทรอนิกส์", titleEn: "Electronics", description: "ศึกษาอุปกรณ์อิเล็กทรอนิกส์และการทำงานของวงจรพื้นฐาน", descriptionEn: "Electronic components and how basic circuits work." },
+      { title: "ระบบสมองกลฝังตัว", titleEn: "Embedded systems", description: "ศึกษาการเขียนโปรแกรมควบคุมอุปกรณ์ผ่านไมโครคอนโทรลเลอร์", descriptionEn: "Programming microcontrollers to control devices." },
+      { title: "ไมโครคอนโทรลเลอร์", titleEn: "Microcontrollers", description: "มีประสบการณ์ทดลองใช้งาน Arduino UNO ผ่าน Tinkercad", descriptionEn: "Experimented with Arduino UNO in Tinkercad.", tags: ["Arduino", "Tinkercad"] },
+      { title: "เซนเซอร์", titleEn: "Sensors", description: "ศึกษาการใช้งานเซนเซอร์วัดแรงกดและเซนเซอร์วัดอุณหภูมิ", descriptionEn: "Working with force and temperature sensors." },
+      { title: "การบัดกรี (Soldering)", titleEn: "Soldering", description: "บัดกรีและเชื่อมต่ออุปกรณ์อิเล็กทรอนิกส์บนแผงวงจร รวมถึงงานประกอบวงจรเบื้องต้น", descriptionEn: "Soldering components onto circuit boards and basic circuit assembly." }
     ] }
   ],
+
+  /*
+   * เพิ่มผลงานโดยคัดลอกบรรทัดนี้ไปต่อท้ายรายการ แล้วแก้ข้อความและรูป
+   * { title: "ชื่อผลงาน", titleEn: "", description: "รายละเอียด", descriptionEn: "", image: "assets/images/projects/ชื่อรูป.jpg", tag: "", link: "", repo: "" },
+   * link  (ไม่บังคับ) ลิงก์เปิดดู/ทดลองใช้ผลงาน
+   * repo  (ไม่บังคับ) ลิงก์ซอร์สโค้ดบน GitHub
+   * featured: true  แสดงเป็นผลงานเด่นแบบการ์ดใหญ่
+   */
   projects: [
-    { title: "กิจกรรมด้านการเขียนโปรแกรมและอุปกรณ์โดรน", description: "ภาพกิจกรรมระหว่างใช้คอมพิวเตอร์ร่วมกับอุปกรณ์โดรน", image: "assets/images/activities/กิจกรรมเขียนโปรแกรม1.jpg" },
-    { title: "กิจกรรมอบรม Smart Drone GUI with Python & Tinkite", description: "ภาพการเข้าร่วมอบรมการเรียนรู้แก่นักประดิษฐ์รุ่นเยาว์", image: "assets/images/activities/กิจกรรมอบรมโดรน.jpg" },
-    { title: "กิจกรรมในห้องปฏิบัติการคอมพิวเตอร์", description: "ภาพห้องปฏิบัติการและอุปกรณ์คอมพิวเตอร์", image: "assets/images/activities/ห้องปฏิบัติการ.jpg" },
-    { title: "กิจกรรมติดตั้งอุปกรณ์ในห้องเรียน", description: "ภาพการติดตั้งอุปกรณ์บนเพดานภายในห้องเรียน", image: "assets/images/activities/ติดตั้งอุปกรณ์.jpg" },
-    { title: "ต้นแบบวงจรอิเล็กทรอนิกส์และไมโครคอนโทรลเลอร์", description: "ภาพการทดลองต่อวงจรและอุปกรณ์บนเบรดบอร์ด", image: "assets/images/projects/ต้นแบบวงจรอิเล็กทรอนิกส์.png" },
-    { title: "ประกอบคอมพิวเตอร์เพื่อบริจาค", description: "ภาพการจัดเตรียมคอมพิวเตอร์สำหรับนำไปบริจาค", image: "assets/images/projects/คอมพิวเตอร์เพื่อบริจาค.png" }
+    {
+      featured: true,
+      title: "AQUA FARM — From Farm to Food",
+      titleEn: "AQUA FARM — From Farm to Food",
+      description: "เกมมือถือจำลองฟาร์มปลา เลี้ยงปลา ทำอาหาร ถนอมอาหาร และเตรียมเสบียงให้รอดจากน้ำท่วม ภัยแล้ง น้ำเสีย และอากาศร้อนจัด เล่นเป็นรายวัน มีระบบเซฟ 3 ช่อง เล่นบนเว็บได้ทันทีและติดตั้งลงหน้าจอมือถือแบบ PWA",
+      descriptionEn: "A mobile fish-farming simulation game: raise fish, cook and preserve food, and stock up supplies to survive floods, droughts, polluted water and heatwaves. Day-by-day turns, three save slots, playable in the browser and installable on phones as a PWA.",
+      image: "assets/images/projects/aqua-farm.jpg",
+      tag: "Flutter · Dart · PWA",
+      link: "https://thankth27-del.github.io/Aqua-Farm/",
+      repo: "https://github.com/thankth27-del/Aqua-Farm"
+    },
+    { title: "เขียนโปรแกรมควบคุมโดรน", titleEn: "Programming a drone", description: "ใช้คอมพิวเตอร์เขียนโปรแกรมทำงานร่วมกับอุปกรณ์โดรน", descriptionEn: "Writing code on a laptop to work with a drone.", image: "assets/images/activities/กิจกรรมเขียนโปรแกรม1.jpg", tag: "Python · Drone" },
+    { title: "อบรม Smart Drone GUI with Python & Tkinter", titleEn: "Smart Drone GUI with Python & Tkinter workshop", description: "เข้าร่วมอบรมเสริมสร้างการเรียนรู้แก่นักประดิษฐ์รุ่นเยาว์", descriptionEn: "Took part in a young inventors' learning workshop.", image: "assets/images/activities/กิจกรรมอบรมโดรน.jpg", tag: "Workshop" },
+    { title: "ต้นแบบวงจรอิเล็กทรอนิกส์และไมโครคอนโทรลเลอร์", titleEn: "Electronics & microcontroller prototype", description: "ทดลองต่อวงจร จอ LCD และไมโครคอนโทรลเลอร์บนเบรดบอร์ด", descriptionEn: "Wiring an LCD and a microcontroller on a breadboard.", image: "assets/images/projects/ต้นแบบวงจรอิเล็กทรอนิกส์.jpg", tag: "Arduino · IoT" },
+    { title: "ประกอบคอมพิวเตอร์เพื่อบริจาค", titleEn: "Refurbishing computers for donation", description: "จัดเตรียมและประกอบคอมพิวเตอร์สำหรับนำไปบริจาค", descriptionEn: "Preparing and assembling computers to donate.", image: "assets/images/projects/คอมพิวเตอร์เพื่อบริจาค.jpg", tag: "Hardware" },
+    { title: "งานในห้องปฏิบัติการคอมพิวเตอร์", titleEn: "Computer lab work", description: "ดูแลและจัดการอุปกรณ์คอมพิวเตอร์ในห้องปฏิบัติการ", descriptionEn: "Maintaining computer equipment in the lab.", image: "assets/images/activities/ห้องปฏิบัติการ.jpg", tag: "Hardware" },
+    { title: "ติดตั้งอุปกรณ์ในห้องเรียน", titleEn: "Installing classroom equipment", description: "ติดตั้งอุปกรณ์และเดินสายบนเพดานภายในห้องเรียน", descriptionEn: "Installing equipment and running cables in a classroom ceiling.", image: "assets/images/activities/ติดตั้งอุปกรณ์.jpg", tag: "Network" }
   ],
-  activities: [],
+
   certificates: [
-    { title: "การอบรม SMART DRONE GUI WITH PYTHON", description: "กิจกรรมเสริมสร้างการเรียนรู้และประดิษฐ์นวัตกรรม วันที่ 10 กันยายน 2569", image: "assets/images/certificates/อบรมสมาร์ตโฟนและไพทอน.png" },
-    { title: "การแข่งขันฝีมือแรงงานแห่งชาติ ครั้งที่ 31 ระดับภาค", description: "เข้าร่วมการแข่งขัน กลุ่มจังหวัดภาคเหนือ สาขาเทคโนโลยีเว็บ", image: "assets/images/certificates/แข่งขันทักษะแรงงาน.png" }
+    { title: "การอบรม Smart Drone GUI with Python", titleEn: "Smart Drone GUI with Python training", description: "กิจกรรมเสริมสร้างการเรียนรู้และประดิษฐ์นวัตกรรม วันที่ 10 กันยายน 2569", descriptionEn: "Learning and innovation workshop, 10 September 2026.", image: "assets/images/certificates/อบรมสมาร์ตโฟนและไพทอน.jpg" },
+    { title: "การแข่งขันฝีมือแรงงานแห่งชาติ ครั้งที่ 31 ระดับภาค", titleEn: "31st National Skill Competition — Regional Round", description: "เข้าร่วมการแข่งขัน กลุ่มจังหวัดภาคเหนือ สาขาเทคโนโลยีเว็บ", descriptionEn: "Northern provinces group, Web Technology category.", image: "assets/images/certificates/แข่งขันทักษะแรงงาน.jpg" }
   ],
+
+  // กิจกรรมเพิ่มเติม (ไม่มีรูปก็ได้) ถ้าเว้นว่าง ส่วนนี้จะถูกซ่อน
+  // ตัวอย่าง: { title: "ชื่อกิจกรรม", titleEn: "", description: "รายละเอียด", descriptionEn: "" }
+  activities: [],
+
   contacts: {
-    schoolEmail: "prapatpong.srik@sbac.ac.th",
     email: "thankth27@gmail.com",
+    schoolEmail: "prapatpong.srik@sbac.ac.th",
     github: "https://github.com/thankth27-del",
     facebook: "https://www.facebook.com/share/1TPmwYET2f/?mibextid=wwXIfr",
-    location: ""
+    location: "",
+    locationEn: ""
   }
 };
