@@ -15,6 +15,20 @@
   <meta property="og:url" content="https://thankth27-del.github.io/portfolio-website/">
   <meta property="og:image" content="https://thankth27-del.github.io/portfolio-website/assets/images/profile/portrait.jpg">
   <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://thankth27-del.github.io/portfolio-website/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Prapatpong Srikampol",
+    "alternateName": "ประภัสพงษ์ ศรีกำพล",
+    "jobTitle": "Information Technology Student",
+    "url": "https://thankth27-del.github.io/portfolio-website/",
+    "image": "https://thankth27-del.github.io/portfolio-website/assets/images/profile/portrait.jpg",
+    "affiliation": { "@type": "EducationalOrganization", "name": "Siam Business Administration Technological College" },
+    "sameAs": ["https://github.com/thankth27-del"]
+  }
+  </script>
 
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/images/profile/portrait.jpg">
@@ -81,10 +95,10 @@
   <main id="main">
     <section class="hero section-wrap" id="home" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-role>นักศึกษาเทคโนโลยีสารสนเทศ</span></p>
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span class="visually-hidden" data-role>นักศึกษาเทคโนโลยีสารสนเทศ</span><span class="typewriter" aria-hidden="true"><span data-typed>นักศึกษาเทคโนโลยีสารสนเทศ</span><span class="caret"></span></span></p>
         <p class="hero-greeting" data-i18n="greeting">สวัสดีครับ ผมชื่อ</p>
         <h1 class="hero-name" id="hero-title">
-          <span class="name-th"><span data-name-first>ประภัสพงษ์</span> <span data-name-last>ศรีกำพล</span></span>
+          <span class="name-th"><span class="name-line"><span data-name-first>ประภัสพงษ์</span></span> <span class="name-line"><span class="name-last" data-name-last>ศรีกำพล</span></span></span>
           <span class="name-en" data-name-en>Prapatpong Srikampol</span>
         </h1>
         <p class="hero-name-alt"><span class="alt-en" data-name-en>Prapatpong Srikampol</span><span class="alt-th" data-name>ประภัสพงษ์ ศรีกำพล</span><span class="alt-nick" data-nickname-wrap> · <span data-i18n="nicknameShort">ชื่อเล่น</span> <span data-nickname></span></span></p>
@@ -96,13 +110,18 @@
         <dl class="hero-stats" data-stats></dl>
       </div>
       <div class="hero-visual">
-        <div class="visual-frame">
+        <div class="visual-orbit" data-orbit aria-hidden="true"></div>
+        <div class="visual-frame" data-tilt>
           <div class="portrait-wrap"><img data-portrait alt="รูปประจำตัวของประภัสพงษ์ ศรีกำพล" width="900" height="1200" fetchpriority="high"></div>
           <div class="portrait-caption"><span data-school-short></span></div>
         </div>
         <div class="visual-note"><span class="note-dot" aria-hidden="true"></span><span data-i18n="learningNote">เรียนรู้ผ่านการลงมือทำ</span></div>
       </div>
     </section>
+
+    <div class="tech-marquee" aria-label="เครื่องมือและเทคโนโลยีที่ใช้" data-i18n-aria="marqueeLabel">
+      <div class="marquee-track" data-marquee></div>
+    </div>
 
     <section class="section section-about" id="about" aria-labelledby="about-title">
       <div class="section-wrap">
@@ -158,8 +177,9 @@
         <header class="section-heading reveal">
           <p class="section-kicker"><span class="kicker-num">04</span><span data-i18n="projectsKicker">สิ่งที่ได้ลงมือทำ</span></p>
           <h2 id="projects-title" data-i18n="projectsTitle">ผลงานของฉัน</h2>
-          <p class="section-lead" data-i18n="projectsLead">แตะที่รูปเพื่อดูภาพขนาดใหญ่</p>
+          <p class="section-lead" data-i18n="projectsLead">เลือกประเภทผลงาน หรือแตะที่รูปเพื่อดูภาพขนาดใหญ่</p>
         </header>
+        <div class="project-filters" role="toolbar" aria-label="กรองผลงาน" data-i18n-aria="filterLabel" data-filters></div>
         <div class="projects-grid" data-projects></div>
       </div>
     </section>
@@ -186,6 +206,9 @@
           <p data-i18n="contactIntro">ยินดีพูดคุยเกี่ยวกับการเรียนต่อ โอกาสฝึกงาน และการทำโครงงานร่วมกัน</p>
         </header>
         <div class="contact-grid" data-contacts></div>
+        <div class="contact-actions reveal">
+          <button class="btn btn-ghost" type="button" data-print><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span data-i18n="savePdf">บันทึกแฟ้มสะสมผลงานเป็น PDF</span></button>
+        </div>
       </div>
     </section>
   </main>

@@ -50,6 +50,7 @@
   let colors = null;
   let glowLayer = null, spotCanvas = null, sprites = {};
   let running = false, lastTime = 0, rafId = 0;
+  let intro = null; // ช่วงเปิดหน้า: เส้นวงจรค่อย ๆ ถูกวาดออกมา
   const pointer = { x: -9999, y: -9999, sx: -9999, sy: -9999, strength: 0, target: 0 };
 
   /* ---------- สี (อ่านจากธีมของหน้าเว็บ) ---------- */
@@ -299,7 +300,17 @@
     ctx.lineWidth = width;
     ctx.beginPath();
     traces.forEach((trace) => {
-      trace.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      const progress = trace.p ?? 1;
+      if (progress <= 0) return;
+      if (progress >= 1) {
+        trace.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        return;
+      }
+      // ระหว่างเปิดหน้า: วาดเส้นเพียงบางส่วนเหมือนกระแสไฟค่อย ๆ วิ่งออกไป
+      const [tip, index] = pointAt(trace, trace.len * progress);
+      ctx.moveTo(trace.pts[0][0], trace.pts[0][1]);
+      for (let i = 1; i < index; i++) ctx.lineTo(trace.pts[i][0], trace.pts[i][1]);
+      ctx.lineTo(tip[0], tip[1]);
     });
     ctx.stroke();
   }
@@ -310,8 +321,9 @@
     ctx.fillStyle = rgba(colors.bg, 1);
     traces.forEach((trace) => {
       const ends = [];
-      if (trace.startVia) ends.push(trace.pts[0]);
-      if (trace.endVia) ends.push(trace.pts[trace.pts.length - 1]);
+      const progress = trace.p ?? 1;
+      if (trace.startVia && progress > 0) ends.push(trace.pts[0]);
+      if (trace.endVia && progress >= 1) ends.push(trace.pts[trace.pts.length - 1]);
       ends.forEach(([x, y]) => {
         ctx.beginPath();
         ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -329,6 +341,8 @@
     const a = colors.chipAlpha;
     chips.forEach((chip) => {
       const [x, y, w, h] = chipRect(chip);
+      if ((chip.p ?? 1) <= 0) return;
+      ctx.globalAlpha = chip.p ?? 1;
       // ขา
       ctx.strokeStyle = rgba(colors.trace, a * 0.9);
       ctx.lineWidth = 1.2;
@@ -369,6 +383,7 @@
         ctx.fillText(chip.label, 0, 0.5);
         ctx.restore();
       }
+      ctx.globalAlpha = 1;
     });
   }
 
@@ -381,9 +396,7 @@
     return [layer, ctx];
   }
 
-  function drawStatic() {
-    staticCanvas.width = Math.round(W * dpr);
-    staticCanvas.height = Math.round(H * dpr);
+  function paintStatic() {
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     sctx.clearRect(0, 0, W, H);
     strokeTraces(sctx, colors.traceAlpha, 1.15);
@@ -396,8 +409,15 @@
     topGlow.addColorStop(0, rgba(colors.glow, colors.light ? 0.08 : 0.1));
     topGlow.addColorStop(1, rgba(colors.glow, 0));
     sctx.fillStyle = topGlow;
+    sctx.globalAlpha = intro ? Math.min(1, intro.t / 1.2) : 1;
     sctx.fillRect(0, 0, W, H);
     sctx.restore();
+  }
+
+  function drawStatic() {
+    staticCanvas.width = Math.round(W * dpr);
+    staticCanvas.height = Math.round(H * dpr);
+    paintStatic();
 
     // ชั้นเส้นสว่างสำหรับแสงรอบเมาส์
     if (finePointer.matches && !reducedMotion.matches) {
@@ -533,9 +553,16 @@
     pointer.strength += (pointer.target - pointer.strength) * Math.min(1, dt * 6);
     pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 10);
     pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 10);
-    if (glowLayer && pointer.strength > 0.01) drawSpotlight();
+    if (glowLayer && pointer.strength > 0.01 && !intro) drawSpotlight();
 
     fctx.globalCompositeOperation = colors.blend;
+
+    if (intro) {
+      runIntro(dt);
+      fctx.globalCompositeOperation = "source-over";
+      rafId = requestAnimationFrame(frame);
+      return;
+    }
 
     // ชิปที่ได้รับสัญญาณจะเรืองแสง
     chips.forEach((chip) => {
@@ -591,9 +618,51 @@
     rafId = requestAnimationFrame(frame);
   }
 
+  function runIntro(dt) {
+    intro.t += dt;
+    chips.forEach((chip) => { chip.p = Math.max(0, Math.min(1, (intro.t - chip.delay) / 0.45)); });
+    traces.forEach((trace) => {
+      const raw = Math.max(0, Math.min(1, (intro.t - trace.delay) / trace.dur));
+      trace.p = 1 - Math.pow(1 - raw, 2);
+    });
+    paintStatic();
+    // ประกายไฟที่ปลายเส้นที่กำลังถูกวาด
+    traces.forEach((trace) => {
+      if (!(trace.p > 0 && trace.p < 1)) return;
+      const [tip] = pointAt(trace, trace.len * trace.p);
+      const strength = maskAt(tip[0]);
+      if (strength < 0.05) return;
+      fctx.globalAlpha = strength;
+      fctx.drawImage(sprites[trace.bus ? 1 : 0], tip[0] - 11, tip[1] - 11, 22, 22);
+      fctx.beginPath();
+      fctx.arc(tip[0], tip[1], 1.4, 0, Math.PI * 2);
+      fctx.fillStyle = rgba(colors.head, 0.95);
+      fctx.fill();
+    });
+    fctx.globalAlpha = 1;
+    // ชิปเรืองแสงตอนเปิดเครื่อง
+    chips.forEach((chip) => { if (chip.p > 0 && chip.p < 1) chip.glow = Math.max(chip.glow, 1 - chip.p * 0.4); });
+    if (intro.t >= intro.end) {
+      traces.forEach((trace) => { delete trace.p; });
+      chips.forEach((chip) => { delete chip.p; chip.glow = 0.8; });
+      intro = null;
+      drawStatic();
+      const initial = Math.round(maxPulses() * 0.8);
+      for (let i = 0; i < initial; i++) spawnPulse(rand(0, 1.2));
+    }
+  }
+
+  let lastSpot = { x: NaN, y: NaN, s: NaN };
   function drawSpotlight() {
     const radius = 190;
     const size = Math.round(radius * 2 * dpr);
+    // คำนวณแสงใหม่เฉพาะเมื่อเมาส์ขยับ ถ้าเมาส์อยู่นิ่งใช้ภาพเดิม
+    const unchanged = spotCanvas.width === size && Math.abs(pointer.sx - lastSpot.x) < 0.5 && Math.abs(pointer.sy - lastSpot.y) < 0.5 && Math.abs(pointer.strength - lastSpot.s) < 0.01;
+    if (unchanged) {
+      fctx.drawImage(spotCanvas, pointer.sx - radius, pointer.sy - radius, radius * 2, radius * 2);
+      return;
+    }
+    lastSpot = { x: pointer.sx, y: pointer.sy, s: pointer.strength };
     if (spotCanvas.width !== size) { spotCanvas.width = size; spotCanvas.height = size; }
     const sc = spotCanvas.getContext("2d");
     sc.globalCompositeOperation = "source-over";
@@ -621,7 +690,7 @@
   }
 
   /* ---------- ขนาดจอ ธีม และการตั้งค่า ---------- */
-  function setup() {
+  function setup(withIntro = false) {
     const rect = host.getBoundingClientRect();
     W = Math.max(1, Math.round(rect.width));
     H = Math.max(1, Math.round(rect.height));
@@ -636,11 +705,27 @@
     maskGlobal = narrow ? 0.8 : 1;
     colors = readColors();
     generate();
-    drawStatic();
     pulses = [];
     flashes = [];
-    const initial = Math.round(maxPulses() * 0.6);
-    for (let i = 0; i < initial; i++) spawnPulse(rand(0, 2.5));
+    intro = null;
+    if (withIntro && !reducedMotion.matches) {
+      // เส้นที่เริ่มใกล้ขอบจอจะถูกวาดก่อน แล้วไล่เข้าหากลางจอ
+      const reach = Math.min(W, H) / 2;
+      traces.forEach((trace) => {
+        const [x, y] = trace.pts[0];
+        const edge = Math.max(0, Math.min(x, W - x, y, H - y)) / reach;
+        trace.delay = (trace.chip ? 0.5 : Math.min(1, edge) * 0.7) + rand(0, 0.3);
+        trace.dur = Math.max(0.35, Math.min(1.1, trace.len / 650));
+        trace.p = 0;
+      });
+      chips.forEach((chip) => { chip.delay = rand(0.05, 0.4); chip.p = 0; });
+      intro = { t: 0, end: traces.reduce((max, trace) => Math.max(max, trace.delay + trace.dur), 1) + 0.15 };
+    }
+    drawStatic();
+    if (!intro) {
+      const initial = Math.round(maxPulses() * 0.6);
+      for (let i = 0; i < initial; i++) spawnPulse(rand(0, 2.5));
+    }
   }
 
   let lastSize = [0, 0];
@@ -658,6 +743,7 @@
 
   new MutationObserver(() => {
     colors = readColors();
+    lastSpot = { x: NaN, y: NaN, s: NaN };
     drawStatic();
   }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 
@@ -678,7 +764,7 @@
   const init = () => {
     const rect = host.getBoundingClientRect();
     lastSize = [rect.width, rect.height];
-    setup();
+    setup(true);
     start();
   };
   init();

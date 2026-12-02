@@ -27,7 +27,7 @@
       educationKicker: "เส้นทางการศึกษา", educationTitle: "ประวัติการศึกษา", currentStudy: "กำลังศึกษา", levelLabel: "ระดับการศึกษา", yearLabel: "ปีการศึกษา",
       gpaLabel: "เกรดเฉลี่ยสะสม", viewGrades: "ดูผลการเรียน", gradeTitle: "ผลการเรียน", gradeAlt: "ภาพสรุปผลการเรียน",
       skillsKicker: "สิ่งที่กำลังเรียนรู้", skillsTitle: "ความสามารถและทักษะ", skillsCount: "ทักษะ",
-      projectsKicker: "สิ่งที่ได้ลงมือทำ", projectsTitle: "ผลงานของฉัน", projectsLead: "แตะที่รูปเพื่อดูภาพขนาดใหญ่", featured: "ผลงานเด่น",
+      projectsKicker: "สิ่งที่ได้ลงมือทำ", projectsTitle: "ผลงานของฉัน", featured: "ผลงานเด่น",
       openProject: "เปิดดูผลงาน", sourceCode: "ซอร์สโค้ด", enlarge: "ดูภาพขยาย",
       honorsKicker: "การเข้าร่วมและการรับรอง", honorsTitle: "เกียรติบัตรและกิจกรรม", activitiesTitle: "กิจกรรมอื่น ๆ", certificateAlt: "ภาพเกียรติบัตร",
       contactKicker: "พูดคุยและติดต่อ", contactTitle: "ติดต่อฉัน", contactIntro: "ยินดีพูดคุยเกี่ยวกับการเรียนต่อ โอกาสฝึกงาน และการทำโครงงานร่วมกัน",
@@ -36,7 +36,10 @@
       footerText: "แฟ้มสะสมผลงานด้านเทคโนโลยีสารสนเทศ", backTop: "กลับสู่ด้านบน ↑", backTopAria: "กลับสู่ด้านบน",
       prevImage: "ภาพก่อนหน้า", nextImage: "ภาพถัดไป", close: "ปิด",
       toEnglish: "Switch to English", toLight: "เปลี่ยนเป็นโหมดสว่าง", toDark: "เปลี่ยนเป็นโหมดมืด",
-      pageTitle: "แฟ้มสะสมผลงาน"
+      pageTitle: "แฟ้มสะสมผลงาน",
+      marqueeLabel: "เครื่องมือและเทคโนโลยีที่ใช้", filterLabel: "กรองผลงาน", filterAll: "ทั้งหมด",
+      catSoftware: "ซอฟต์แวร์และเกม", catHardware: "ฮาร์ดแวร์และ IoT", catActivity: "กิจกรรม",
+      projectsLead: "เลือกประเภทผลงาน หรือแตะที่รูปเพื่อดูภาพขนาดใหญ่", savePdf: "บันทึกแฟ้มสะสมผลงานเป็น PDF"
     },
     en: {
       skip: "Skip to main content", navLabel: "Main menu", dockLabel: "Mobile menu", navHome: "Home",
@@ -49,7 +52,7 @@
       educationKicker: "Academic path", educationTitle: "Education", currentStudy: "Currently studying", levelLabel: "Level", yearLabel: "Academic year",
       gpaLabel: "Cumulative GPA", viewGrades: "View transcript", gradeTitle: "Academic record", gradeAlt: "Academic record summary",
       skillsKicker: "Areas of learning", skillsTitle: "Skills & knowledge", skillsCount: "skills",
-      projectsKicker: "Hands-on work", projectsTitle: "My work", projectsLead: "Tap a photo to view it larger", featured: "Featured",
+      projectsKicker: "Hands-on work", projectsTitle: "My work", featured: "Featured",
       openProject: "Open project", sourceCode: "Source code", enlarge: "View larger image",
       honorsKicker: "Participation & recognition", honorsTitle: "Certificates & activities", activitiesTitle: "Other activities", certificateAlt: "Certificate",
       contactKicker: "Get in touch", contactTitle: "Contact", contactIntro: "Happy to talk about further study, internships and project collaboration.",
@@ -58,7 +61,10 @@
       footerText: "Information Technology portfolio", backTop: "Back to top ↑", backTopAria: "Back to top",
       prevImage: "Previous image", nextImage: "Next image", close: "Close",
       toEnglish: "เปลี่ยนเป็นภาษาไทย", toLight: "Switch to light theme", toDark: "Switch to dark theme",
-      pageTitle: "Portfolio"
+      pageTitle: "Portfolio",
+      marqueeLabel: "Tools and technologies", filterLabel: "Filter projects", filterAll: "All",
+      catSoftware: "Software & games", catHardware: "Hardware & IoT", catActivity: "Activities",
+      projectsLead: "Pick a category, or tap a photo to view it larger", savePdf: "Save portfolio as PDF"
     }
   };
 
@@ -124,6 +130,10 @@
   const certificates = (data.certificates || []).filter((item) => clean(item?.title));
   const activities = (data.activities || []).filter((item) => clean(item?.title));
   const skillGroups = (data.skills || []).map((group) => ({ ...group, items: (group.items || []).filter((item) => clean(typeof item === "string" ? item : item?.title)) })).filter((group) => group.items.length);
+  const allTags = [...new Set(skillGroups.flatMap((group) => group.items.flatMap((item) => (item.tags || []).map(clean))).filter(Boolean))];
+  const categories = ["software", "hardware", "activity"].filter((key) => projects.some((project) => project.category === key));
+  const categoryLabel = { software: "catSoftware", hardware: "catHardware", activity: "catActivity" };
+  let activeFilter = "all";
 
   function renderHero() {
     const nameParts = clean(data.name).split(/\s+/);
@@ -155,7 +165,47 @@
       [t("statProjects"), projects.length ? String(projects.length) : ""],
       [t("statCertificates"), certificates.length ? String(certificates.length) : ""]
     ].filter(([, value]) => value);
-    $("[data-stats]").innerHTML = stats.map(([label, value]) => `<div class="stat"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("");
+    $("[data-stats]").innerHTML = stats.map(([label, value]) => {
+      const countable = /^\d+(\.\d+)?$/.test(value) ? ` data-count="${esc(value)}"` : "";
+      return `<div class="stat"><dt>${esc(label)}</dt><dd${countable}>${esc(value)}</dd></div>`;
+    }).join("");
+
+    // ป้ายเทคโนโลยีที่ลอยอยู่รอบรูป
+    const preferred = ["Flutter", "Python", "C#", "Arduino", "Node.js", "SQLite"];
+    const orbitTags = preferred.filter((tag) => allTags.includes(tag)).slice(0, 4);
+    $("[data-orbit]").innerHTML = orbitTags.map((tag, index) => `<span class="orbit-chip orbit-chip-${index + 1}">${esc(tag)}</span>`).join("");
+
+    startTypewriter();
+  }
+
+  /* ---------- ข้อความพิมพ์อัตโนมัติในหน้าแรก ---------- */
+  let typeTimer = 0;
+  function startTypewriter() {
+    clearTimeout(typeTimer);
+    const target = $("[data-typed]");
+    const lines = (language === "en" && Array.isArray(data.taglinesEn) && data.taglinesEn.length ? data.taglinesEn : data.taglines || []).map(clean).filter(Boolean);
+    if (!lines.length) lines.push(pick(data, "role"));
+    if (lines.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { target.textContent = lines[0]; return; }
+    const split = (text) => (typeof Intl !== "undefined" && Intl.Segmenter ? [...new Intl.Segmenter(language, { granularity: "grapheme" }).segment(text)].map((part) => part.segment) : [...text]);
+    let line = 0, chars = split(lines[0]), shown = chars.length, deleting = false;
+    target.textContent = lines[0];
+    const tick = () => {
+      if (!deleting && shown === chars.length) { deleting = true; typeTimer = setTimeout(tick, 2600); return; }
+      if (deleting && shown === 0) { deleting = false; line = (line + 1) % lines.length; chars = split(lines[line]); typeTimer = setTimeout(tick, 280); return; }
+      shown += deleting ? -1 : 1;
+      target.textContent = chars.slice(0, shown).join("");
+      typeTimer = setTimeout(tick, deleting ? 28 : 62);
+    };
+    typeTimer = setTimeout(tick, 2600);
+  }
+
+  /* ---------- แถบเทคโนโลยีเลื่อนอัตโนมัติ ---------- */
+  function renderMarquee() {
+    const track = $("[data-marquee]");
+    if (!allTags.length) { track.closest(".tech-marquee").hidden = true; return; }
+    const items = allTags.map((tag) => `<li>${esc(tag)}</li>`).join("");
+    // ทำซ้ำสองชุดเพื่อให้เลื่อนวนได้ต่อเนื่อง ชุดที่สองซ่อนจากโปรแกรมอ่านหน้าจอ
+    track.innerHTML = `<ul>${items}</ul><ul aria-hidden="true">${items}</ul>`;
   }
 
   function renderAbout() {
@@ -235,22 +285,38 @@
   }
 
   function renderProjects() {
+    const filters = $("[data-filters]");
+    if (categories.length > 1) {
+      const count = (key) => (key === "all" ? projects.length : projects.filter((project) => project.category === key).length);
+      filters.innerHTML = ["all", ...categories].map((key) => `
+        <button class="filter-chip" type="button" data-filter="${key}" aria-pressed="${activeFilter === key}">
+          <span>${esc(key === "all" ? t("filterAll") : t(categoryLabel[key]))}</span><span class="filter-count">${count(key)}</span>
+        </button>`).join("");
+    } else {
+      filters.hidden = true;
+    }
     $("[data-projects]").innerHTML = projects.map((project, index) => {
       const title = pick(project, "title");
       const description = pick(project, "description");
+      const shortName = clean(title.split(/\s+[—–-]\s+/)[0]) || title;
       const media = clean(project.image)
         ? `<button class="project-media" type="button" data-gallery-index="${addToGallery(project.image, title, description)}" aria-label="${esc(`${t("enlarge")}: ${title}`)}">
              <img src="${esc(project.image)}" alt="${esc(title)}" loading="lazy">
              <span class="zoom-badge">${svg(icons.zoom)}</span>
            </button>`
-        : "";
+        : `<div class="project-media project-cover" aria-hidden="true">
+             <span class="cover-dots"><i></i><i></i><i></i></span>
+             <span class="cover-code">&lt;/&gt;</span>
+             <strong class="cover-title">${esc(shortName)}</strong>
+             ${clean(project.tag) ? `<span class="cover-tag">${esc(project.tag)}</span>` : ""}
+           </div>`;
       const links = [
         isUsableLink(project.link) ? `<a class="link-pill link-pill-primary" href="${esc(project.link)}" target="_blank" rel="noopener noreferrer">${svg(icons.external)}<span>${esc(t("openProject"))}</span></a>` : "",
         isUsableLink(project.repo) ? `<a class="link-pill" href="${esc(project.repo)}" target="_blank" rel="noopener noreferrer">${svg(icons.github)}<span>${esc(t("sourceCode"))}</span></a>` : ""
       ].join("");
       const featured = project.featured ? " is-featured" : "";
       return `
-        <article class="project-card reveal${featured}">
+        <article class="project-card reveal spot${featured}" data-category="${esc(project.category || "")}"${activeFilter !== "all" && project.category !== activeFilter ? " hidden" : ""}>
           ${media}
           <div class="project-body">
             <div class="project-meta">
@@ -350,7 +416,9 @@
     renderProjects();
     renderHonors();
     renderContacts();
+    renderMarquee();
     updateThemeButtons();
+    $$(".skill-card, .certificate-card, .contact-card, .about-card, .education-panel").forEach((element) => element.classList.add("spot"));
     if (firstRender) {
       firstRender = false;
       setupReveal();
@@ -359,11 +427,37 @@
     }
   }
 
+  /* ---------- กรองผลงาน ---------- */
+  document.addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-filter]");
+    if (!chip) return;
+    activeFilter = chip.dataset.filter;
+    $$("[data-filter]").forEach((button) => button.setAttribute("aria-pressed", String(button === chip)));
+    $$(".project-card").forEach((card) => {
+      const show = activeFilter === "all" || card.dataset.category === activeFilter;
+      if (show && card.hidden) {
+        card.hidden = false;
+        card.classList.add("is-visible");
+        card.animate?.([{ opacity: 0, transform: "translateY(12px) scale(.98)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.75,.25,1)" });
+      } else if (!show) {
+        card.hidden = true;
+      }
+    });
+  });
+
   /* ---------- ภาษา ---------- */
   function setLanguage(next) {
     language = next === "en" ? "en" : "th";
     try { localStorage.setItem("portfolio-language", language); } catch (_) { /* เปลี่ยนภาษาได้แม้บันทึกไม่ได้ */ }
+    // จำตำแหน่งส่วนที่กำลังอ่านอยู่ เพื่อไม่ให้หน้าเลื่อนไปที่อื่นหลังเปลี่ยนภาษา
+    const anchor = $$("main section[id]").find((section) => !section.hidden && section.getBoundingClientRect().bottom > 120);
+    const before = anchor ? anchor.getBoundingClientRect().top : 0;
     render();
+    $$("[data-count]").forEach((element) => { element.textContent = element.dataset.count; });
+    if (anchor) {
+      const shift = anchor.getBoundingClientRect().top - before;
+      if (Math.abs(shift) > 1) window.scrollTo({ top: window.scrollY + shift, behavior: "instant" });
+    }
   }
   $$(".language-toggle").forEach((button) => button.addEventListener("click", () => setLanguage(language === "th" ? "en" : "th")));
 
@@ -437,8 +531,10 @@
     const single = gallery.length < 2;
     $$("[data-lightbox='prev'], [data-lightbox='next']", lightbox).forEach((button) => { button.hidden = single; });
   }
+  let savedScroll = 0;
   function openLightbox(index, trigger) {
     lastTrigger = trigger || null;
+    savedScroll = window.scrollY;
     showImage(index);
     if (typeof lightbox.showModal === "function") lightbox.showModal();
     else lightbox.setAttribute("open", "");
@@ -450,6 +546,8 @@
   }
   lightbox.addEventListener("close", () => {
     root.classList.remove("has-lightbox");
+    // กันหน้าเว็บเด้งกลับขึ้นด้านบนหลังปิดภาพ (เกิดได้ในเบราว์เซอร์บางตัว)
+    if (Math.abs(window.scrollY - savedScroll) > 2) window.scrollTo({ top: savedScroll, behavior: "instant" });
     lastTrigger?.focus({ preventScroll: true });
   });
   document.addEventListener("click", (event) => {
@@ -500,6 +598,97 @@
   }
 
   render();
+
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* ---------- ตัวเลขนับขึ้นเมื่อเลื่อนถึง ---------- */
+  function countUp(element) {
+    const target = element.dataset.count;
+    const decimals = (target.split(".")[1] || "").length;
+    const end = parseFloat(target);
+    const duration = 1400;
+    const startTime = performance.now();
+    const frame = (now) => {
+      const progress = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - progress, 4);
+      element.textContent = (end * eased).toFixed(decimals);
+      if (progress < 1) requestAnimationFrame(frame);
+      else element.textContent = target;
+    };
+    requestAnimationFrame(frame);
+  }
+  if (clean(education.gpa)) $("[data-gpa]").dataset.count = clean(education.gpa);
+  if (!reducedMotion.matches && "IntersectionObserver" in window) {
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        counterObserver.unobserve(entry.target);
+        if (/^\d+(\.\d+)?$/.test(entry.target.dataset.count || "")) countUp(entry.target);
+      });
+    }, { threshold: 0.6 });
+    $$("[data-count]").forEach((element) => {
+      const decimals = (element.dataset.count.split(".")[1] || "").length;
+      element.textContent = (0).toFixed(decimals);
+      counterObserver.observe(element);
+    });
+  }
+
+  /* ---------- แสงตามเมาส์บนการ์ด และรูปเอียงตามเมาส์ ---------- */
+  if (finePointer.matches && !reducedMotion.matches) {
+    document.addEventListener("pointermove", (event) => {
+      const card = event.target.closest?.(".spot");
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${event.clientY - rect.top}px`);
+    }, { passive: true });
+
+    const tilt = $("[data-tilt]");
+    const visual = $(".hero-visual");
+    if (tilt && visual) {
+      let raf = 0;
+      visual.addEventListener("pointermove", (event) => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          const rect = visual.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width - 0.5;
+          const y = (event.clientY - rect.top) / rect.height - 0.5;
+          tilt.style.transform = `perspective(900px) rotateY(${x * 9}deg) rotateX(${-y * 9}deg)`;
+          tilt.style.setProperty("--shine-x", `${(x + 0.5) * 100}%`);
+          tilt.style.setProperty("--shine-y", `${(y + 0.5) * 100}%`);
+        });
+      });
+      visual.addEventListener("pointerleave", () => {
+        cancelAnimationFrame(raf);
+        tilt.style.transform = "";
+      });
+    }
+  }
+
+  /* ---------- บันทึกเป็น PDF ---------- */
+  window.addEventListener("beforeprint", () => {
+    $$("img[loading='lazy']").forEach((image) => { image.loading = "eager"; });
+    $$(".reveal").forEach((element) => element.classList.add("is-visible"));
+    $$(".project-card").forEach((card) => { card.hidden = false; });
+    $$("[data-count]").forEach((element) => { element.textContent = element.dataset.count; });
+  });
+  window.addEventListener("afterprint", () => {
+    $$(".project-card").forEach((card) => { card.hidden = activeFilter !== "all" && card.dataset.category !== activeFilter; });
+  });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-print]")) return;
+    // ให้รูปที่ยังไม่โหลดโหลดให้ครบก่อนเปิดหน้าพิมพ์
+    $$("img[loading='lazy']").forEach((image) => { image.loading = "eager"; });
+    const pending = $$("main img").filter((image) => image.getAttribute("src") && !image.complete);
+    Promise.race([
+      Promise.all(pending.map((image) => new Promise((resolve) => {
+        image.addEventListener("load", resolve, { once: true });
+        image.addEventListener("error", resolve, { once: true });
+      }))),
+      new Promise((resolve) => setTimeout(resolve, 2500))
+    ]).then(() => window.print());
+  });
 
   /* ---------- เมนูที่กำลังดูอยู่ ---------- */
   const navLinks = $$(".desktop-nav a, .mobile-dock a");
